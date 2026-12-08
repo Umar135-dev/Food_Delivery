@@ -58,6 +58,9 @@ const PORT = Number(process.env.PORT) || 3000;
 // Order configuration
 // -----------------------------------------------------------------------------
 
+// All totals use the currency minor unit (paisa for PKR).
+// Current legacy values equal Rs. 2.99 delivery / Rs. 30.00 free-delivery threshold.
+// Replace both values with your actual Pakistani pricing policy before production.
 const DELIVERY_FEE_CENTS = 299;
 const FREE_DELIVERY_FROM_CENTS = 3000;
 const TAX_PERCENT = 5;
@@ -407,16 +410,52 @@ function parseRequestedItems(rawItems) {
 // -----------------------------------------------------------------------------
 
 function readPriceCents(menuData, menuId) {
+  // Canonical Firestore field: `price` is a numeric amount in whole PKR.
+  // Convert rupees to paisa for all integer arithmetic and order snapshots.
+  let rawPrice = menuData.price;
+
+  if (rawPrice != null) {
+    if (typeof rawPrice === "string") {
+      rawPrice = Number(
+        rawPrice.replace(/,/g, "").replace(/[^0-9.\-]/g, "")
+      );
+    }
+
+    if (
+      typeof rawPrice !== "number" ||
+      !Number.isFinite(rawPrice) ||
+      rawPrice < 0
+    ) {
+      throw new ApiError(
+        412,
+        "failed-precondition",
+        `Menu item ${menuId} has an invalid PKR price.`
+      );
+    }
+
+    const paisa = Math.round(rawPrice * 100);
+    if (!Number.isSafeInteger(paisa)) {
+      throw new ApiError(
+        412,
+        "failed-precondition",
+        `Menu item ${menuId} has an unsupported price.`
+      );
+    }
+    return paisa;
+  }
+
+  // Legacy fallback: priceCents is interpreted as paisa, not rupees.
   if (menuData.priceCents != null) {
-    const rawCents =
+    const rawPaisa =
       typeof menuData.priceCents === "string"
         ? Number(menuData.priceCents.trim())
         : menuData.priceCents;
 
     if (
-      typeof rawCents !== "number" ||
-      !Number.isFinite(rawCents) ||
-      rawCents < 0
+      typeof rawPaisa !== "number" ||
+      !Number.isFinite(rawPaisa) ||
+      rawPaisa < 0 ||
+      !Number.isSafeInteger(Math.round(rawPaisa))
     ) {
       throw new ApiError(
         412,
@@ -425,52 +464,14 @@ function readPriceCents(menuData, menuId) {
       );
     }
 
-    const cents = Math.round(rawCents);
-
-    if (!Number.isSafeInteger(cents)) {
-      throw new ApiError(
-        412,
-        "failed-precondition",
-        `Menu item ${menuId} has an unsupported price.`
-      );
-    }
-
-    return cents;
+    return Math.round(rawPaisa);
   }
 
-  let rawPrice = menuData.price;
-
-  if (typeof rawPrice === "string") {
-    rawPrice = Number(
-      rawPrice
-        .replace(/,/g, "")
-        .replace(/[^0-9.\-]/g, "")
-    );
-  }
-
-  if (
-    typeof rawPrice !== "number" ||
-    !Number.isFinite(rawPrice) ||
-    rawPrice < 0
-  ) {
-    throw new ApiError(
-      412,
-      "failed-precondition",
-      `Menu item ${menuId} is missing a valid numeric price.`
-    );
-  }
-
-  const cents = Math.round(rawPrice * 100);
-
-  if (!Number.isSafeInteger(cents)) {
-    throw new ApiError(
-      412,
-      "failed-precondition",
-      `Menu item ${menuId} has an unsupported price.`
-    );
-  }
-
-  return cents;
+  throw new ApiError(
+    412,
+    "failed-precondition",
+    `Menu item ${menuId} is missing a valid numeric PKR price.`
+  );
 }
 
 // -----------------------------------------------------------------------------
@@ -633,6 +634,10 @@ app.get("/health", (req, res) => {
   res.status(200).json({
     status: "ok",
     service: "Menu_App checkout API",
+    apiContract: "pkr-orders-v2",
+    supportsDisplayOrderId: true,
+    storesAddressSnapshot: true,
+    currencyCode: "PKR",
   });
 });
 
@@ -667,6 +672,26 @@ app.post("/quoteOrder", async (req, res) => {
     return sendError(res, error, "quoteOrder");
   }
 });
+
+// -----------------------------------------------------------------------------
+// Customer-facing order number helpers
+// -----------------------------------------------------------------------------
+
+function legacyDisplayOrderId(orderData) {
+  const createdAt = orderData && orderData.createdAt;
+  const createdAtMillis =
+    createdAt && typeof createdAt.toMillis === "function"
+      ? createdAt.toMillis()
+      : createdAt instanceof Date
+        ? createdAt.getTime()
+        : 0;
+
+  // Existing records get a stable, readable timestamp-based display label.
+  if (createdAtMillis <= 0) return "ORD-LEGACY";
+  const d = new Date(createdAtMillis);
+  const pad = (value) => String(value).padStart(2, "0");
+  return `ORD-${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
+}
 
 // -----------------------------------------------------------------------------
 // Place order
@@ -766,8 +791,30 @@ app.post("/placeOrder", async (req, res) => {
             );
           }
 
+          const existingData = existingOrder.data() || {};
+          const displayOrderId =
+            (typeof previous.displayOrderId === "string" && previous.displayOrderId) ||
+            (typeof existingData.displayOrderId === "string" && existingData.displayOrderId) ||
+            legacyDisplayOrderId(existingData);
+
+          // Backfill the visible ID and explicit address snapshot for retried legacy orders.
+          const backfill = {};
+          if (!existingData.displayOrderId) {
+            backfill.displayOrderId = displayOrderId;
+          }
+          if (!existingData.addressSnapshot && existingData.address) {
+            backfill.addressSnapshot = existingData.address;
+          }
+          if (Object.keys(backfill).length > 0) {
+            transaction.update(existingOrderRef, backfill);
+          }
+          if (!previous.displayOrderId) {
+            transaction.update(requestRef, { displayOrderId });
+          }
+
           return {
             orderId: previous.orderId,
+            displayOrderId,
             totals: previous.totals,
             etaMinutes: Number.isInteger(previous.etaMinutes)
               ? previous.etaMinutes
@@ -784,13 +831,34 @@ app.post("/placeOrder", async (req, res) => {
         const totals = calculateTotals(lines);
         const orderId = newOrderRef.id;
 
+        // A single global Firestore counter generates sequential customer-facing IDs.
+        // The random document ID remains internal for Firestore references/idempotency.
+        const orderCounterRef = db.collection("system").doc("orderNumberCounter");
+        const counterSnapshot = await transaction.get(orderCounterRef);
+        const lastOrderNumber = Number(counterSnapshot.get("lastOrderNumber") || 0);
+        if (!Number.isSafeInteger(lastOrderNumber) || lastOrderNumber < 0) {
+          throw new ApiError(500, "internal", "The order number counter is invalid.");
+        }
+        const nextOrderNumber = lastOrderNumber + 1;
+        const displayOrderId = `ORD-${String(nextOrderNumber).padStart(6, "0")}`;
+        const addressSnapshot = { ...address };
+
+        transaction.set(orderCounterRef, {
+          lastOrderNumber: nextOrderNumber,
+          updatedAt: FieldValue.serverTimestamp(),
+        }, { merge: true });
+
         transaction.set(newOrderRef, {
           uid,
+          orderId,
+          displayOrderId,
           status: "placed",
           createdAt: FieldValue.serverTimestamp(),
           items: lines,
           totals,
-          address,
+          // Keep address for backwards compatibility and store an explicit immutable snapshot.
+          address: addressSnapshot,
+          addressSnapshot,
           deliveryInstructions,
           orderNotes,
           clientRequestId,
@@ -798,6 +866,7 @@ app.post("/placeOrder", async (req, res) => {
 
         transaction.set(requestRef, {
           orderId,
+          displayOrderId,
           requestHash,
           totals,
           etaMinutes: ETA_MINUTES,
@@ -806,6 +875,7 @@ app.post("/placeOrder", async (req, res) => {
 
         return {
           orderId,
+          displayOrderId,
           totals,
           etaMinutes: ETA_MINUTES,
         };
