@@ -1,10 +1,15 @@
 package com.example.menu_app.repository
 
 import com.example.menu_app.data.Backend
+import com.example.menu_app.data.MenuCategories
 import com.example.menu_app.data.MenuItem
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.ListenerRegistration
+import java.io.IOException
+
+/** The menu has never been downloaded and the device cannot reach Firestore. */
+class MenuOfflineException : IOException("The menu is not available offline yet.")
 
 class MenuRepository {
     private val db get() = Backend.firestore()
@@ -41,6 +46,12 @@ class MenuRepository {
         return db.collection("menu").addSnapshotListener { snapshot, error ->
             if (error != null) {
                 onResult(Result.failure(error))
+                return@addSnapshotListener
+            }
+
+            // An empty cached result means "not downloaded yet", not "no items on the menu".
+            if (snapshot != null && snapshot.isEmpty && snapshot.metadata.isFromCache) {
+                onResult(Result.failure(MenuOfflineException()))
                 return@addSnapshotListener
             }
 
@@ -89,20 +100,11 @@ class MenuRepository {
     }
 
     private fun DocumentSnapshot.toMenuItem(): MenuItem {
-        val rawCategory = getString("category")?.trim().orEmpty()
-        val resolvedCategory = when {
-            id.lowercase() in DRINK_IDS -> "Drinks"
-            rawCategory.equals("drink", ignoreCase = true) -> "Drinks"
-            rawCategory.equals("drinks", ignoreCase = true) -> "Drinks"
-            rawCategory.equals("beverage", ignoreCase = true) -> "Drinks"
-            rawCategory.equals("beverages", ignoreCase = true) -> "Drinks"
-            rawCategory.isNotBlank() -> rawCategory
-            else -> "Food"
-        }
+        val name = getString("name").orEmpty()
 
         return MenuItem(
             id = id,
-            name = getString("name").orEmpty(),
+            name = name,
             subtitle = getString("subtitle").orEmpty(),
             description = getString("description").orEmpty(),
             price = readPriceInRupees(),
@@ -110,11 +112,7 @@ class MenuRepository {
             imageUrl = getString("imageUrl").orEmpty(),
             available = getBoolean("available") ?: false,
             maxQuantity = (getLong("maxQuantity") ?: 10L).toInt(),
-//            category = resolvedCategory
+            category = MenuCategories.resolve(id, name, getString("category").orEmpty())
         )
-    }
-
-    private companion object {
-        val DRINK_IDS = setOf("coca_cola", "mirinda", "pepsi")
     }
 }

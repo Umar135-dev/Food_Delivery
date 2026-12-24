@@ -38,6 +38,17 @@
     <string name="nav_profile">Profile</string>
     <string name="nav_badge_overflow">9+</string>
 
+    <string name="menu_add">Add</string>
+    <string name="menu_unavailable">Unavailable</string>
+    <string name="menu_no_matches_title">No matches found</string>
+    <string name="menu_no_matches_message">Try another spelling or a different item</string>
+    <string name="menu_empty_title">No items yet</string>
+    <string name="menu_empty_message">Please check back soon</string>
+    <string name="menu_error_title">Could not load the menu</string>
+    <string name="menu_error_message">Something went wrong. Please try again.</string>
+    <string name="menu_offline_message">Check your internet connection and try again.</string>
+    <string name="menu_retry">Try again</string>
+
     <plurals name="nav_tab_with_count">
         <item quantity="one">%1$s, %2$d item</item>
         <item quantity="other">%1$s, %2$d items</item>

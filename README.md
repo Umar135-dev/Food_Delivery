@@ -58,6 +58,35 @@ functions/          Node.js Cloud Functions (checkout and order logic)
    For local testing, run `npm run serve` to start the Firebase emulators.
 6. Run the app on a device or emulator.
 
+## Server configuration
+
+The checkout API is an Express app (`functions/index.js`). It reads every secret from environment variables set on the host, for example Vercel Project Settings > Environment Variables. Never put these values in source code or in the Android app.
+
+| Variable | Purpose |
+|----------|---------|
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Full service account JSON for Firebase Admin |
+| `FIREBASE_PROJECT_ID` | Firebase project ID |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Order confirmation email (optional) |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Order confirmation SMS (optional) |
+
+Keep service account key files outside this project folder. Never set `FIREBASE_AUTH_EMULATOR_HOST` on a live server, because it turns off token signature checks.
+
+### Administrators
+
+An administrator is a verified Firebase account with the custom claim `admin: true`. The server checks it on every `/admin` request. Run this on your own computer, with `GOOGLE_APPLICATION_CREDENTIALS` pointing to a key file outside the project:
+
+```bash
+cd functions
+node scripts/setAdmin.js --project PROJECT_ID --uid USER_UID --grant            # preview
+node scripts/setAdmin.js --project PROJECT_ID --uid USER_UID --grant --confirm  # apply
+```
+
+Use `--revoke` to remove the role. This also signs the user out.
+
+### Tests
+
+`npm test` in `functions/` runs the API and Firestore rules tests on local emulators. It never uses the live project.
+
 ## Roadmap
 
 - [ ] Real-time order status tracking

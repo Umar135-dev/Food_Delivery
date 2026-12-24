@@ -7,11 +7,12 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import com.example.menu_app.R
-import com.example.menu_app.model.FoodItem
+import com.example.menu_app.data.MenuCategories
+import com.example.menu_app.data.MenuItem
 import com.example.menu_app.utils.Money
+import com.example.menu_app.utils.loadMenuImage
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.chip.Chip
-import java.util.Locale
 
 class FoodDetailBottomSheet : BottomSheetDialogFragment() {
 
@@ -26,7 +27,7 @@ class FoodDetailBottomSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val item = requireArguments().toFoodItem()
+        val item = requireArguments()
 
         val imgItem = view.findViewById<ImageView>(R.id.detailImageView)
         val tvName = view.findViewById<TextView>(R.id.detailNameTextView)
@@ -36,12 +37,14 @@ class FoodDetailBottomSheet : BottomSheetDialogFragment() {
         val primaryChip = view.findViewById<Chip>(R.id.detailPrimaryChip)
         val secondaryChip = view.findViewById<Chip>(R.id.detailSecondaryChip)
 
-        imgItem.setImageResource(item.imageResId)
-        tvName.text = item.name
-        tvPrice.text = Money.formatRupees(item.price)
+        imgItem.loadMenuImage(
+            item.getString(ARG_ID).orEmpty(),
+            item.getString(ARG_IMAGE_URL).orEmpty()
+        )
+        tvName.text = item.getString(ARG_NAME)
+        tvPrice.text = Money.formatRupees(item.getDouble(ARG_PRICE))
 
-        // These IDs match the drink IDs currently used by Drinks.kt.
-        val isDrink = item.id.lowercase(Locale.ROOT) in DRINK_ITEM_IDS
+        val isDrink = item.getString(ARG_CATEGORY) == MenuCategories.DRINKS
         imgItem.scaleType = if (isDrink) {
             ImageView.ScaleType.FIT_CENTER
         } else {
@@ -59,40 +62,27 @@ class FoodDetailBottomSheet : BottomSheetDialogFragment() {
         }
 
         // Show the real item description; do not append claims that are not in the item data.
-        tvDescription.text = item.description
+        tvDescription.text = item.getString(ARG_DESCRIPTION)
     }
 
     companion object {
         private const val ARG_ID = "id"
-        private const val ARG_IMAGE = "image"
+        private const val ARG_IMAGE_URL = "image_url"
         private const val ARG_NAME = "name"
         private const val ARG_DESCRIPTION = "description"
         private const val ARG_PRICE = "price"
+        private const val ARG_CATEGORY = "category"
 
         /** Android recreates fragments without constructor values, so the item travels in arguments. */
-        fun newInstance(item: FoodItem) = FoodDetailBottomSheet().apply {
+        fun newInstance(item: MenuItem) = FoodDetailBottomSheet().apply {
             arguments = Bundle().apply {
                 putString(ARG_ID, item.id)
-                putInt(ARG_IMAGE, item.imageResId)
+                putString(ARG_IMAGE_URL, item.imageUrl)
                 putString(ARG_NAME, item.name)
                 putString(ARG_DESCRIPTION, item.description)
                 putDouble(ARG_PRICE, item.price)
+                putString(ARG_CATEGORY, item.category)
             }
         }
-
-        /** Restores only the values this sheet displays. */
-        private fun Bundle.toFoodItem() = FoodItem(
-            id = getString(ARG_ID).orEmpty(),
-            imageResId = getInt(ARG_IMAGE),
-            name = getString(ARG_NAME).orEmpty(),
-            description = getString(ARG_DESCRIPTION).orEmpty(),
-            price = getDouble(ARG_PRICE)
-        )
-
-        private val DRINK_ITEM_IDS = setOf(
-            "coca_cola",
-            "mirinda",
-            "pepsi"
-        )
     }
 }

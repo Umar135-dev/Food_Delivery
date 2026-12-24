@@ -13,7 +13,6 @@ import com.example.menu_app.R
 import com.example.menu_app.activities.MainActivity
 import com.example.menu_app.data.CartManager
 import com.example.menu_app.data.MenuItem
-import com.example.menu_app.model.foodList
 import com.example.menu_app.repository.MenuRepository
 import com.example.menu_app.utils.Money
 import com.google.firebase.firestore.ListenerRegistration
@@ -122,27 +121,16 @@ class Drinks : Fragment() {
             rows.clear()
             drinkSpecs.forEach { spec ->
                 val liveItem = currentMenu[spec.id]
-                val fallback = foodList.firstOrNull { it.id == spec.id }
-
-                // FoodItem.price may be a String or a numeric type in the current model.
-                // Convert it to text before parsing so both types are supported.
-                val fallbackPrice = fallback?.price
-                    ?.toString()
-                    ?.replace(Regex("[^0-9.]"), "")
-                    ?.toDoubleOrNull()
-                    ?: 0.0
-
                 val item = liveItem ?: MenuItem(
                     id = spec.id,
-                    name = fallback?.name.orEmpty(),
+                    name = "",
                     subtitle = "",
-                    description = fallback?.description.orEmpty(),
-                    price = fallbackPrice,
+                    description = "",
+                    price = 0.0,
                     rating = 0.0,
                     imageUrl = "",
                     available = false,
-                    maxQuantity = MAX_PER_ORDER,
-//                    category = "Drinks"
+                    maxQuantity = MAX_PER_ORDER
                 )
 
                 bindDrink(root, spec, item, foundInFirestore = liveItem != null)
@@ -169,7 +157,8 @@ class Drinks : Fragment() {
         )
         rows.add(row)
 
-        row.price.text = Money.formatRupees(item.price)
+        // Never show a price that did not come from Firestore.
+        row.price.text = if (foundInFirestore) Money.formatRupees(item.price) else ""
 
         val canOrder = foundInFirestore && item.available
         row.addButton.isEnabled = canOrder

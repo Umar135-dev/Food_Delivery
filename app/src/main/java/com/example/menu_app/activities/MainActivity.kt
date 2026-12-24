@@ -13,11 +13,11 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.example.menu_app.R
 import com.example.menu_app.auth.UserManager
+import com.example.menu_app.data.CartManager
 import com.example.menu_app.databinding.ActivityMainBinding
 import com.example.menu_app.fragments.About
 import com.example.menu_app.fragments.FoodFragment
 import com.example.menu_app.fragments.Drinks
-import com.example.menu_app.model.CartManager
 
 class MainActivity : AppCompatActivity() {
 
@@ -29,7 +29,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        com.example.menu_app.data.CartManager.init(applicationContext)
+        CartManager.init(applicationContext)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
 
     // Updates the count on the top cart button and the bottom nav badge
     fun updateCartBadge() {
-        val totalCount = CartManager.getTotalItemsCount()
+        val totalCount = CartManager.totalQuantity()
 
         if (totalCount > 0) {
             binding.tvCartBadge.visibility = View.VISIBLE

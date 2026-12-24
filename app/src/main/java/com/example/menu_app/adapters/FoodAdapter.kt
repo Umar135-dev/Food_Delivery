@@ -9,14 +9,15 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.example.menu_app.model.CartManager
 import com.example.menu_app.R
-import com.example.menu_app.model.FoodItem
+import com.example.menu_app.data.CartManager
+import com.example.menu_app.data.MenuItem
 import com.example.menu_app.utils.Money
+import com.example.menu_app.utils.loadMenuImage
 
 class FoodAdapter(
-    private var foodList: List<FoodItem>,
-    private val onItemClick: (FoodItem) -> Unit,
+    private var foodList: List<MenuItem>,
+    private val onItemClick: (MenuItem) -> Unit,
     private val onCartUpdated: () -> Unit // Notifies host fragment to update main badges & views
 ) : RecyclerView.Adapter<FoodAdapter.FoodViewHolder>() {
 
@@ -34,7 +35,7 @@ class FoodAdapter(
         val tvQuantity: TextView = itemView.findViewById(R.id.textViewQuantity)
     }
 
-    fun updateList(newList: List<FoodItem>) {
+    fun updateList(newList: List<MenuItem>) {
         val diffCallback = FoodDiffCallback(this.foodList, newList)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         this.foodList = newList
@@ -48,16 +49,21 @@ class FoodAdapter(
 
     override fun onBindViewHolder(holder: FoodViewHolder, position: Int) {
         val currentItem = foodList[position]
-        holder.foodImage.setImageResource(currentItem.imageResId)
+        holder.foodImage.loadMenuImage(currentItem.id, currentItem.imageUrl)
         holder.foodName.text = currentItem.name
         holder.foodDesc.text = currentItem.description
         holder.foodPrice.text = Money.formatRupees(currentItem.price)
-        holder.btnAddToCart.isEnabled = currentItem.available
-        holder.btnPlus.isEnabled = currentItem.available
-        holder.btnMinus.isEnabled = currentItem.available
 
         // Read the current shared cart quantity for this menu item.
-        val currentQty = CartManager.getQuantity(currentItem)
+        val currentQty = CartManager.quantityOf(currentItem.id)
+
+        holder.btnAddToCart.isEnabled = currentItem.available
+        holder.btnAddToCart.alpha = if (currentItem.available) 1f else 0.55f
+        holder.btnAddToCart.setText(
+            if (currentItem.available) R.string.menu_add else R.string.menu_unavailable
+        )
+        holder.btnPlus.isEnabled = currentItem.available && currentQty < currentItem.maxQuantity
+
         if (currentQty > 0) {
             holder.btnAddToCart.visibility = View.GONE
             holder.layoutCounter.visibility = View.VISIBLE
@@ -71,28 +77,32 @@ class FoodAdapter(
 
         // Click actions forwarding data up through the update tracking pipe loops
         holder.btnAddToCart.setOnClickListener {
-            CartManager.addItem(currentItem)
-            notifyItemChanged(position)
-            onCartUpdated()
+            CartManager.add(currentItem, 1, "")
+            cartChanged(holder)
         }
 
         holder.btnPlus.setOnClickListener {
-            CartManager.addItem(currentItem)
-            notifyItemChanged(position)
-            onCartUpdated()
+            CartManager.add(currentItem, 1, "")
+            cartChanged(holder)
         }
 
         holder.btnMinus.setOnClickListener {
-            CartManager.removeOneItem(currentItem)
-            notifyItemChanged(position)
-            onCartUpdated()
+            CartManager.removeOne(currentItem.id)
+            cartChanged(holder)
         }
+    }
+
+    /** Live menu updates can move rows, so the position is looked up at click time. */
+    private fun cartChanged(holder: FoodViewHolder) {
+        val position = holder.adapterPosition
+        if (position != RecyclerView.NO_POSITION) notifyItemChanged(position)
+        onCartUpdated()
     }
 
     override fun getItemCount(): Int = foodList.size
 }
 
-class FoodDiffCallback(private val oldList: List<FoodItem>, private val newList: List<FoodItem>) : DiffUtil.Callback() {
+class FoodDiffCallback(private val oldList: List<MenuItem>, private val newList: List<MenuItem>) : DiffUtil.Callback() {
     override fun getOldListSize(): Int = oldList.size
     override fun getNewListSize(): Int = newList.size
     override fun areItemsTheSame(oldItemPos: Int, newItemPos: Int): Boolean =

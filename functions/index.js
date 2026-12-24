@@ -107,7 +107,7 @@ function sendError(res, error, operation) {
 // Android must send: Authorization: Bearer FIREBASE_ID_TOKEN
 // -----------------------------------------------------------------------------
 
-async function requireSignedInUser(req) {
+async function verifyRequestToken(req, { signInMessage, checkRevoked = false }) {
   const authHeader = req.headers.authorization || "";
 
   const idToken = authHeader.startsWith("Bearer ")
@@ -118,14 +118,14 @@ async function requireSignedInUser(req) {
     throw new ApiError(
       401,
       "unauthenticated",
-      "Please sign in before placing an order."
+      signInMessage
     );
   }
 
   let decoded;
 
   try {
-    decoded = await auth.verifyIdToken(idToken);
+    decoded = await auth.verifyIdToken(idToken, checkRevoked);
   } catch (error) {
     throw new ApiError(
       401,
@@ -134,11 +134,43 @@ async function requireSignedInUser(req) {
     );
   }
 
+  return decoded;
+}
+
+async function requireSignedInUser(req) {
+  const decoded = await verifyRequestToken(req, {
+    signInMessage: "Please sign in before placing an order.",
+  });
+
   if (decoded.email_verified === false) {
     throw new ApiError(
       403,
       "failed-precondition",
       "Please verify your email address before placing an order."
+    );
+  }
+
+  return decoded;
+}
+
+// -----------------------------------------------------------------------------
+// Administrator authorization
+// The admin claim can only be set with the Admin SDK (scripts/setAdmin.js). It is
+// inside the signed token, so the app or a customer cannot add it.
+// -----------------------------------------------------------------------------
+
+async function requireAdmin(req) {
+  const decoded = await verifyRequestToken(req, {
+    signInMessage: "Please sign in as an administrator.",
+    // Also rejects disabled accounts and sessions ended by removing the role.
+    checkRevoked: true,
+  });
+
+  if (decoded.admin !== true || decoded.email_verified !== true) {
+    throw new ApiError(
+      403,
+      "permission-denied",
+      "Administrator access is required."
     );
   }
 
@@ -936,6 +968,27 @@ app.post("/placeOrder", async (req, res) => {
   } catch (error) {
     return sendError(res, error, "placeOrder");
   }
+});
+
+// -----------------------------------------------------------------------------
+// Administrator endpoints
+// Everything under /admin passes this check first, including unknown paths, so a
+// new route added below cannot be left unprotected by mistake.
+// -----------------------------------------------------------------------------
+
+app.use("/admin", async (req, res, next) => {
+  try {
+    req.admin = await requireAdmin(req);
+  } catch (error) {
+    return sendError(res, error, "admin");
+  }
+
+  return next();
+});
+
+// Lets the app ask the server whether this account is an administrator.
+app.get("/admin/me", (req, res) => {
+  res.status(200).json({ admin: true });
 });
 
 // -----------------------------------------------------------------------------

@@ -7,11 +7,10 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.example.menu_app.R
 import com.example.menu_app.data.CartItem
 import com.example.menu_app.utils.Money
-import com.example.menu_app.model.foodList
+import com.example.menu_app.utils.loadMenuImage
 
 class CartAdapter(
     private var items: List<CartItem> = emptyList(),
@@ -58,18 +57,7 @@ class CartAdapter(
         holder.tvQty.text = item.quantity.toString()
         holder.tvItemPrice.text = Money.format(item.lineTotalCents)
 
-        // Use the web image if there is one, otherwise the local drawable for this dish.
-        val localRes = foodList.firstOrNull { it.id == item.menuItemId }?.imageResId
-        val request = Glide.with(holder.itemView.context)
-        val builder = when {
-            item.imageUrl.isNotBlank() -> request.load(item.imageUrl)
-            localRes != null -> request.load(localRes)
-            else -> request.load(R.drawable.ic_food_placeholder)
-        }
-        builder
-            .placeholder(R.drawable.ic_food_placeholder)
-            .error(R.drawable.ic_food_placeholder)
-            .into(holder.ivItem)
+        holder.ivItem.loadMenuImage(item.menuItemId, item.imageUrl)
 
         holder.btnPlus.setOnClickListener { onPlus(item) }
         holder.btnMinus.setOnClickListener { onMinus(item) }

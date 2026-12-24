@@ -16,7 +16,8 @@ data class MenuItem(
     val rating: Double,
     val imageUrl: String,
     val available: Boolean,
-    val maxQuantity: Int
+    val maxQuantity: Int,
+    val category: String = MenuCategories.FOOD
 )
 
 

@@ -2,22 +2,25 @@ package com.example.menu_app.fragments
 
 import android.graphics.Color
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.menu_app.R
 import com.example.menu_app.activities.MainActivity
 import com.example.menu_app.adapters.FoodAdapter
 import com.example.menu_app.bottomsheet.FoodDetailBottomSheet
+import com.example.menu_app.data.CartManager
+import com.example.menu_app.data.MenuCategories
 import com.example.menu_app.databinding.FragmentFoodBinding
+import com.example.menu_app.databinding.ItemCategoryChipBinding
+import com.example.menu_app.model.MenuUiState
 import com.example.menu_app.model.MenuViewModel
 import com.facebook.shimmer.Shimmer
 import com.facebook.shimmer.ShimmerFrameLayout
@@ -29,14 +32,10 @@ class FoodFragment : Fragment() {
 
     private lateinit var adapter: FoodAdapter
 
-    private val viewModel: MenuViewModel by viewModels()
+    // Shared with the activity, so the menu stays loaded when switching tabs.
+    private val viewModel: MenuViewModel by activityViewModels()
 
-    private val handler = Handler(Looper.getMainLooper())
-
-    // Remembers whether the initial shimmer has already been released.
-    // This prevents replaying the loading animation unnecessarily
-    // when the same fragment instance returns to the Food screen.
-    private var shimmerReleased = false
+    private var shownCategories: List<String> = emptyList()
 
     // ------------------------------------------------------------
     // FAST SHIMMER CONFIGURATION
@@ -57,51 +56,83 @@ class FoodFragment : Fragment() {
     }
 
     // ------------------------------------------------------------
-    // SHOW LOADING PLACEHOLDERS
+    // SHOW LOADING, MENU, EMPTY OR ERROR STATE
     // ------------------------------------------------------------
 
-    private fun showFoodLoading() {
+    private fun render(state: MenuUiState) {
 
-        binding.shimmerViewContainer.visibility = View.VISIBLE
-        binding.shimmerViewContainer.startShimmer()
+        val loading = state is MenuUiState.Loading
+        val items = (state as? MenuUiState.Content)?.items.orEmpty()
 
-        binding.recyclerViewFood.visibility = View.GONE
-        binding.layoutEmptyState.visibility = View.GONE
-    }
-
-    // ------------------------------------------------------------
-    // SHOW FOOD CONTENT OR EMPTY STATE
-    // ------------------------------------------------------------
-
-    private fun showFoodContent(hasItems: Boolean) {
-
-        binding.shimmerViewContainer.stopShimmer()
-        binding.shimmerViewContainer.visibility = View.GONE
-
-        binding.recyclerViewFood.visibility =
-            if (hasItems) View.VISIBLE else View.GONE
-
-        binding.layoutEmptyState.visibility =
-            if (hasItems) View.GONE else View.VISIBLE
-    }
-
-    // ------------------------------------------------------------
-    // RELEASE INITIAL SHIMMER
-    // ------------------------------------------------------------
-
-    private val shimmerReleaseRunnable = Runnable {
-
-        if (_binding == null) {
-            return@Runnable
+        binding.shimmerViewContainer.isVisible = loading
+        if (loading) {
+            binding.shimmerViewContainer.startShimmer()
+        } else {
+            binding.shimmerViewContainer.stopShimmer()
         }
 
-        shimmerReleased = true
+        binding.recyclerViewFood.isVisible = items.isNotEmpty()
+        binding.layoutEmptyState.isVisible = !loading && items.isEmpty()
+        binding.btnRetryMenu.isVisible = state is MenuUiState.Error
 
-        val hasItems = viewModel.filteredFoodList.value
-            .orEmpty()
-            .isNotEmpty()
+        when (state) {
+            is MenuUiState.Loading -> Unit
 
-        showFoodContent(hasItems)
+            is MenuUiState.Error -> showMessage(
+                R.string.menu_error_title,
+                if (state.offline) R.string.menu_offline_message else R.string.menu_error_message
+            )
+
+            is MenuUiState.Content -> {
+                adapter.updateList(items)
+                renderCategories(state.categories)
+
+                if (state.menuIsEmpty) {
+                    showMessage(R.string.menu_empty_title, R.string.menu_empty_message)
+                } else {
+                    showMessage(R.string.menu_no_matches_title, R.string.menu_no_matches_message)
+                }
+            }
+        }
+    }
+
+    private fun showMessage(titleRes: Int, messageRes: Int) {
+        binding.tvEmptyTitle.setText(titleRes)
+        binding.tvEmptyMessage.setText(messageRes)
+    }
+
+    // ------------------------------------------------------------
+    // CATEGORY CHIPS
+    // ------------------------------------------------------------
+
+    /** Keeps the "All" chip from the layout and adds one chip per live category. */
+    private fun renderCategories(categories: List<String>) {
+
+        if (categories == shownCategories) return
+        shownCategories = categories
+
+        val group = binding.chipGroupCategories
+        group.setOnCheckedStateChangeListener(null)
+        group.removeViews(1, group.childCount - 1)
+
+        var selectedChipId = R.id.chipAll
+
+        categories.forEach { category ->
+            val chip = ItemCategoryChipBinding.inflate(layoutInflater, group, false).root
+            chip.id = View.generateViewId()
+            chip.text = category
+            chip.tag = category
+            group.addView(chip)
+
+            if (category == viewModel.selectedCategory) selectedChipId = chip.id
+        }
+
+        group.check(selectedChipId)
+        group.setOnCheckedStateChangeListener { chips, checkedIds ->
+            val category = checkedIds.firstOrNull()
+                ?.let { chips.findViewById<View>(it)?.tag as? String }
+            viewModel.setCategory(category ?: MenuCategories.ALL)
+        }
     }
 
     // ------------------------------------------------------------
@@ -135,7 +166,7 @@ class FoodFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // Initialize cart manager.
-        com.example.menu_app.data.CartManager.init(
+        CartManager.init(
             requireContext().applicationContext
         )
 
@@ -170,57 +201,18 @@ class FoodFragment : Fragment() {
             binding.shimmerViewContainer
         )
 
-        if (shimmerReleased) {
-
-            // Returning to an already loaded Food screen.
-            binding.shimmerViewContainer.stopShimmer()
-            binding.shimmerViewContainer.visibility = View.GONE
-
-            binding.recyclerViewFood.visibility = View.GONE
-            binding.layoutEmptyState.visibility = View.GONE
-
-        } else {
-
-            // Initial Food screen loading.
-            showFoodLoading()
-        }
-
         // --------------------------------------------------------
-        // OBSERVE FOOD DATA
+        // OBSERVE THE LIVE MENU
         // --------------------------------------------------------
 
-        viewModel.filteredFoodList.observe(
-            viewLifecycleOwner
-        ) { items ->
+        // Always open the menu with All selected; food and drinks are both visible.
+        shownCategories = emptyList()
+        viewModel.setCategory(MenuCategories.ALL)
+        viewModel.setSearchQuery("")
 
-            // Update the existing adapter.
-            adapter.updateList(items)
+        viewModel.state.observe(viewLifecycleOwner, ::render)
 
-            if (items.isNotEmpty() && !shimmerReleased) {
-
-                // Cached or locally available food data arrived.
-                // Show it immediately instead of waiting for the timer.
-
-                shimmerReleased = true
-
-                handler.removeCallbacks(
-                    shimmerReleaseRunnable
-                )
-
-                showFoodContent(true)
-
-            } else if (shimmerReleased) {
-
-                // Update the screen when food or category changes.
-                showFoodContent(items.isNotEmpty())
-
-            } else {
-
-                // Keep the shimmer visible during initial loading.
-                binding.recyclerViewFood.visibility = View.GONE
-                binding.layoutEmptyState.visibility = View.GONE
-            }
-        }
+        binding.btnRetryMenu.setOnClickListener { viewModel.retry() }
 
         // --------------------------------------------------------
         // SEARCH
@@ -228,69 +220,6 @@ class FoodFragment : Fragment() {
 
         setupSearchView()
 
-        // --------------------------------------------------------
-        // CATEGORY FILTER
-        // --------------------------------------------------------
-
-        binding.chipGroupCategories.setOnCheckedStateChangeListener {
-                _, checkedIds ->
-
-            viewModel.setCategory(
-                categoryForChip(checkedIds.firstOrNull())
-            )
-        }
-
-        // Always start the Menu page with All selected.
-        // Both food and drinks remain visible by default.
-
-        if (
-            binding.chipGroupCategories.checkedChipId != R.id.chipAll
-        ) {
-
-            binding.chipGroupCategories.check(R.id.chipAll)
-        }
-
-        viewModel.setCategory("All")
-
-        viewModel.setSearchQuery(
-            binding.searchView.query?.toString().orEmpty()
-        )
-
-        // --------------------------------------------------------
-        // INITIAL SHIMMER RELEASE
-        // --------------------------------------------------------
-
-        if (!shimmerReleased) {
-
-            handler.removeCallbacks(
-                shimmerReleaseRunnable
-            )
-
-            handler.postDelayed(
-                shimmerReleaseRunnable,
-                SHIMMER_DURATION_MS
-            )
-        }
-    }
-
-    // ------------------------------------------------------------
-    // CATEGORY MAPPING
-    // ------------------------------------------------------------
-
-    private fun categoryForChip(chipId: Int?): String {
-
-        return when (chipId) {
-
-            R.id.chipBurgers -> "Burgers"
-
-            R.id.chipSandwiches -> "Sandwiches"
-
-            R.id.chipFries -> "Fries"
-
-            R.id.chipDrinks -> "Drinks"
-
-            else -> "All"
-        }
     }
 
     // ------------------------------------------------------------
@@ -374,6 +303,8 @@ class FoodFragment : Fragment() {
 
         super.onResume()
 
+        viewModel.startListening()
+
         if (::adapter.isInitialized) {
 
             adapter.notifyDataSetChanged()
@@ -388,22 +319,10 @@ class FoodFragment : Fragment() {
 
     override fun onDestroyView() {
 
-        handler.removeCallbacksAndMessages(null)
-
         _binding?.shimmerViewContainer?.stopShimmer()
 
         super.onDestroyView()
 
         _binding = null
-    }
-
-    // ------------------------------------------------------------
-    // CONSTANTS
-    // ------------------------------------------------------------
-
-    private companion object {
-
-        // Initial shimmer placeholder display duration.
-        const val SHIMMER_DURATION_MS = 650L
     }
 }

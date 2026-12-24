@@ -387,7 +387,6 @@ class CheckoutActivity : AppCompatActivity() {
                 // The server has already saved the order. Clear the cart now and do not
                 // create another order while the customer reads the notification result.
                 CartManager.clear()
-                com.example.menu_app.model.CartManager.clearCart()
                 clientRequestId = UUID.randomUUID().toString()
                 setPlacing(value = false)
 

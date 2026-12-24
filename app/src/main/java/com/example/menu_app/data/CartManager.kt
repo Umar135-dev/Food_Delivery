@@ -22,6 +22,8 @@ object CartManager {
     fun getItems(): List<CartItem> = items.toList()
     fun isEmpty(): Boolean = items.isEmpty()
     fun totalQuantity(): Int = items.sumOf { it.quantity }
+    fun quantityOf(menuItemId: String): Int =
+        items.firstOrNull { it.menuItemId == menuItemId }?.quantity ?: 0
 
     /** Adds [quantity] of a dish, never going above its maxQuantity. Returns the new quantity in the cart. */
     fun add(menuItem: MenuItem, quantity: Int, note: String): Int {
@@ -67,6 +69,12 @@ object CartManager {
         val current = items[index]
         items[index] = current.copy(quantity = quantity.coerceIn(1, current.maxQuantity.coerceAtLeast(1)))
         persist()
+    }
+
+    /** Takes one away, removing the line when none are left. */
+    fun removeOne(menuItemId: String) {
+        val quantity = quantityOf(menuItemId)
+        if (quantity > 1) setQuantity(menuItemId, quantity - 1) else remove(menuItemId)
     }
 
     fun remove(menuItemId: String) {
