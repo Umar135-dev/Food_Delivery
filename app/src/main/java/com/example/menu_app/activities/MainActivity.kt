@@ -12,12 +12,12 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.example.menu_app.R
+import com.example.menu_app.auth.UserManager
 import com.example.menu_app.databinding.ActivityMainBinding
 import com.example.menu_app.fragments.About
 import com.example.menu_app.fragments.FoodFragment
 import com.example.menu_app.fragments.Drinks
 import com.example.menu_app.model.CartManager
-import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
 
@@ -115,7 +115,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Log Out")
             .setMessage("Are you sure you want to log out?")
             .setPositiveButton("Log Out") { _, _ ->
-                FirebaseAuth.getInstance().signOut()
+                UserManager.logout()
                 val intent = Intent(this, AuthActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)

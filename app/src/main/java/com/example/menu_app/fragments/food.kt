@@ -148,7 +148,7 @@ class FoodFragment : Fragment() {
 
             onItemClick = { item ->
 
-                FoodDetailBottomSheet(item).show(
+                FoodDetailBottomSheet.newInstance(item).show(
                     parentFragmentManager,
                     "FoodDetailBottomSheet"
                 )

@@ -7,8 +7,9 @@ const { getApps, initializeApp, cert } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { FieldValue, getFirestore } = require("firebase-admin/firestore");
 
+const { normalizeOrder } = require("./orderMessages");
+const { sendOrderNotifications } = require("./orderNotifications");
 
-Object.assign(exports, require("./orderNotifications"));
 if (getApps().length === 0) {
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 
@@ -66,6 +67,9 @@ const DEFAULT_MAX_QUANTITY = 10;
 const MAX_CART_LINES = 30;
 const MAX_TEXT_LENGTH = 1000;
 const ETA_MINUTES = 0;
+
+// Longest time checkout waits for the email and SMS providers.
+const NOTIFICATION_TIMEOUT_MS = 8000;
 
 // -----------------------------------------------------------------------------
 // HTTP error helper
@@ -138,7 +142,7 @@ async function requireSignedInUser(req) {
     );
   }
 
-  return decoded.uid;
+  return decoded;
 }
 
 // -----------------------------------------------------------------------------
@@ -692,6 +696,40 @@ function legacyDisplayOrderId(orderData) {
 }
 
 // -----------------------------------------------------------------------------
+// Order confirmation messages
+// Runs only after the order is saved, and never throws: a messaging problem must
+// not make a successful order look failed.
+// -----------------------------------------------------------------------------
+
+async function notifyCustomer(order, email, requestRef) {
+  const unknown = { status: "unknown", destination: "", detail: "" };
+  let notifications = { email: unknown, sms: unknown };
+  let timer;
+
+  try {
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(null), NOTIFICATION_TIMEOUT_MS);
+    });
+
+    const sent = await Promise.race([
+      sendOrderNotifications(normalizeOrder(order), email),
+      timeout,
+    ]);
+
+    if (sent) notifications = sent;
+
+    // Remembered so a retried checkout reports this result instead of sending again.
+    await requestRef.update({ notifications });
+  } catch (error) {
+    console.error("Order notifications failed:", error);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  return notifications;
+}
+
+// -----------------------------------------------------------------------------
 // Place order
 // POST /placeOrder
 // Authorization: Bearer FIREBASE_ID_TOKEN
@@ -699,7 +737,7 @@ function legacyDisplayOrderId(orderData) {
 
 app.post("/placeOrder", async (req, res) => {
   try {
-    const uid = await requireSignedInUser(req);
+    const { uid, email } = await requireSignedInUser(req);
     const data = req.body || {};
 
     const requestedItems = parseRequestedItems(data.items);
@@ -746,7 +784,7 @@ app.post("/placeOrder", async (req, res) => {
 
     const newOrderRef = ordersRef.doc();
 
-    const result = await db.runTransaction(
+    const { isNewOrder, items, ...response } = await db.runTransaction(
       async (transaction) => {
         const previousRequest = await transaction.get(requestRef);
 
@@ -811,6 +849,10 @@ app.post("/placeOrder", async (req, res) => {
           }
 
           return {
+            isNewOrder: false,
+            ...(previous.notifications && {
+              notifications: previous.notifications,
+            }),
             orderId: previous.orderId,
             displayOrderId,
             totals: previous.totals,
@@ -872,15 +914,25 @@ app.post("/placeOrder", async (req, res) => {
         });
 
         return {
+          isNewOrder: true,
           orderId,
           displayOrderId,
           totals,
           etaMinutes: ETA_MINUTES,
+          items: lines,
         };
       }
     );
 
-    return res.status(200).json(result);
+    if (isNewOrder) {
+      response.notifications = await notifyCustomer(
+        { ...response, items, address },
+        email,
+        requestRef
+      );
+    }
+
+    return res.status(200).json(response);
   } catch (error) {
     return sendError(res, error, "placeOrder");
   }

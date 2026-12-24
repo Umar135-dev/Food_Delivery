@@ -7,6 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "test": "firebase emulators:exec --config ../firebase.test.json --project demo-menu-app --only auth,firestore \"node --test test/*.test.js\"",
     "serve": "firebase emulators:start --only functions,firestore,auth",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",

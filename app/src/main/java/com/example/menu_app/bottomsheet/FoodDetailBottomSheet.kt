@@ -13,7 +13,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.chip.Chip
 import java.util.Locale
 
-class FoodDetailBottomSheet(private val item: FoodItem) : BottomSheetDialogFragment() {
+class FoodDetailBottomSheet : BottomSheetDialogFragment() {
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -25,6 +25,8 @@ class FoodDetailBottomSheet(private val item: FoodItem) : BottomSheetDialogFragm
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val item = requireArguments().toFoodItem()
 
         val imgItem = view.findViewById<ImageView>(R.id.detailImageView)
         val tvName = view.findViewById<TextView>(R.id.detailNameTextView)
@@ -60,8 +62,34 @@ class FoodDetailBottomSheet(private val item: FoodItem) : BottomSheetDialogFragm
         tvDescription.text = item.description
     }
 
-    private companion object {
-        val DRINK_ITEM_IDS = setOf(
+    companion object {
+        private const val ARG_ID = "id"
+        private const val ARG_IMAGE = "image"
+        private const val ARG_NAME = "name"
+        private const val ARG_DESCRIPTION = "description"
+        private const val ARG_PRICE = "price"
+
+        /** Android recreates fragments without constructor values, so the item travels in arguments. */
+        fun newInstance(item: FoodItem) = FoodDetailBottomSheet().apply {
+            arguments = Bundle().apply {
+                putString(ARG_ID, item.id)
+                putInt(ARG_IMAGE, item.imageResId)
+                putString(ARG_NAME, item.name)
+                putString(ARG_DESCRIPTION, item.description)
+                putDouble(ARG_PRICE, item.price)
+            }
+        }
+
+        /** Restores only the values this sheet displays. */
+        private fun Bundle.toFoodItem() = FoodItem(
+            id = getString(ARG_ID).orEmpty(),
+            imageResId = getInt(ARG_IMAGE),
+            name = getString(ARG_NAME).orEmpty(),
+            description = getString(ARG_DESCRIPTION).orEmpty(),
+            price = getDouble(ARG_PRICE)
+        )
+
+        private val DRINK_ITEM_IDS = setOf(
             "coca_cola",
             "mirinda",
             "pepsi"

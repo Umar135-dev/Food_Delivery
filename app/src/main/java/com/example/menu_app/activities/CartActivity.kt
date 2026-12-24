@@ -35,7 +35,6 @@ class CartActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        android.util.Log.e("CHK_DEBUG", "CheckoutActivity started", Throwable("who started me"))
         enableEdgeToEdge()
         setContentView(R.layout.activity_cart)
         applySystemBarInsets()

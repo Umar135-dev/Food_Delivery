@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// PROPOSED RULES - not deployed, and not based on the live rules.
+// They cover only the paths this app's code uses. Compare them with
+// Firebase Console > Firestore Database > Rules before publishing.
+// The checkout server uses the Admin SDK, which bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Prices and availability can only be changed by the server.
+    match /menu/{itemId} {
+      allow read: if request.auth != null;
+    }
+
+    match /users/{uid} {
+
+      match /addresses/{addressId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidAddress(request.resource.data);
+      }
+
+      // Orders are created by the checkout server only.
+      match /orders/{orderId} {
+        allow read: if isOwner(uid);
+      }
+    }
+
+    // Mirrors Address.toFirestoreMap() in the Android app.
+    function isValidAddress(data) {
+      return data.keys().hasOnly([
+          'label', 'fullName', 'phone', 'pincode', 'state', 'city', 'house',
+          'roadArea', 'formattedAddress', 'latitude', 'longitude', 'updatedAt'
+        ])
+        && isText(data, 'fullName', 100)
+        && isText(data, 'phone', 30)
+        && isText(data, 'formattedAddress', 500)
+        && isText(data, 'label', 40)
+        && isText(data, 'pincode', 10)
+        && isText(data, 'state', 100)
+        && isText(data, 'city', 100)
+        && isText(data, 'house', 160)
+        && isText(data, 'roadArea', 500)
+        && (!('latitude' in data) || data.latitude is number)
+        && (!('longitude' in data) || data.longitude is number)
+        && data.updatedAt == request.time;
+    }
+
+    function isText(data, field, maxLength) {
+      return data[field] is string && data[field].size() <= maxLength;
+    }
+
+    // Every path not listed above is denied, including users/{uid}/orderRequests
+    // and system/orderNumberCounter.
+  }
+}
