@@ -1,31 +1,23 @@
 package com.example.menu_app.data
 
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.functions.FirebaseFunctions
 
-
 object Backend {
-    const val USE_EMULATOR = false
-    private const val EMULATOR_HOST = "10.0.2.2"
 
-    private var configured = false
+    const val FUNCTIONS_REGION = "us-central1"
 
     fun ensureConfigured() {
-        if (configured) return
-        configured = true
-        if (USE_EMULATOR) {
-            FirebaseFirestore.getInstance().useEmulator(EMULATOR_HOST, 8080)
-            FirebaseFunctions.getInstance().useEmulator(EMULATOR_HOST, 5001)
-        }
+        // Use the real Firebase project.
     }
 
-    fun functions(): FirebaseFunctions {
-        ensureConfigured()
-        return FirebaseFunctions.getInstance()
-    }
+    fun auth(): FirebaseAuth =
+        FirebaseAuth.getInstance()
 
-    fun firestore(): FirebaseFirestore {
-        ensureConfigured()
-        return FirebaseFirestore.getInstance()
-    }
+    fun firestore(): FirebaseFirestore =
+        FirebaseFirestore.getInstance()
+
+    fun functions(): FirebaseFunctions =
+        FirebaseFunctions.getInstance(FUNCTIONS_REGION)
 }

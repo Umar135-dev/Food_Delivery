@@ -8,7 +8,7 @@
     android:background="@drawable/register_bg"
     tools:context=".activities.MainActivity">
 
-    <!-- Header: title on the left, cart + profile on the right -->
+
     <LinearLayout
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
@@ -20,7 +20,6 @@
         android:paddingTop="15dp"
         android:paddingBottom="20dp">
 
-        <!-- Left: title and subtitle (takes all the free width) -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -31,7 +30,7 @@
                 android:id="@+id/textViewTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/food_menu"
+                android:text="Menu"
                 android:textColor="@color/gold"
                 android:textSize="30sp"
                 android:textStyle="bold" />
@@ -41,12 +40,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="What would you like to eat today?"
+                android:text="What would you like today?"
                 android:textColor="#B3FFFFFF"
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Cart button (left of profile) with item-count badge -->
         <FrameLayout
             android:layout_width="56dp"
             android:layout_height="56dp"
@@ -79,7 +77,6 @@
                 android:visibility="gone" />
         </FrameLayout>
 
-        <!-- Profile icon -->
         <ImageView
             android:id="@+id/ivProfile"
             android:layout_width="48dp"
@@ -93,8 +90,7 @@
             android:src="@drawable/ic_profile" />
     </LinearLayout>
 
-    <!-- White rounded content card (fragments load here).
-         Bottom padding keeps content above the floating nav bar. -->
+
     <FrameLayout
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
@@ -103,27 +99,19 @@
         android:background="@drawable/signupform_bg"
         android:paddingHorizontal="16dp"
         android:paddingTop="20dp"
-        android:paddingBottom="96dp" />
+        android:paddingBottom="104dp" />
 
-    <!-- Bottom navigation: pinned to the bottom, full width -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+
+    <com.example.menu_app.views.FloatingPillNav
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="68dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginBottom="0dp"
-        android:background="@drawable/bottom_nav_bg"
-        android:clipToOutline="true"
-        android:elevation="8dp"
-        app:itemActiveIndicatorStyle="@style/NavPillIndicator"
-        app:itemIconSize="22dp"
-        app:itemIconTint="@color/nav_item_color"
-        app:itemPaddingBottom="0dp"
-        app:itemPaddingTop="5dp"
-        app:itemTextAppearanceActive="@style/CustomMenuTextAppearance"
-        app:itemTextAppearanceInactive="@style/CustomMenuTextAppearance"
-        app:itemTextColor="@color/nav_item_color"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/bottom_nav_menu" />
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_floating_nav"
+        android:elevation="10dp"
+        app:pillMenu="@menu/bottom_nav_menu" />
+
+
 </RelativeLayout>

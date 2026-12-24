@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Food Delivery</string>
+    <string name="splash_brand_name">Zayqa</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Food Items</string>
     <string name="food_menu">Food Delivery</string>
@@ -28,9 +29,17 @@
     <string name="register_prompt">Don\'t have an account? Register</string>
     <string name="forgot_password">Forgot Password?</string>
     <string name="logout">Logout</string>
-    <string name="default_web_client_id">YOUR_DEFAULT_WEB_CLIENT_ID</string>
+    <string name="default_web_client_id">517980339968-6da7kisd236ds5ada6dp1773n762mgdl.apps.googleusercontent.com</string>
     <string name="enter_your_name">Enter Your Name</string>
     <string name="remember_me">Remember me</string>
     <string name="view_cart">🛒 View Cart</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_badge_overflow">9+</string>
 
+    <plurals name="nav_tab_with_count">
+        <item quantity="one">%1$s, %2$d item</item>
+        <item quantity="other">%1$s, %2$d items</item>
+    </plurals>
 </resources>

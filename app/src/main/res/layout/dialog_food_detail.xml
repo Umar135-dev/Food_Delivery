@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://android.com"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@android:color/white"
     android:padding="20dp">
 
-    <!-- Small accent handle bar indicating sheet can be dragged down -->
+    <!-- Bottom-sheet handle -->
     <View
         android:layout_width="40dp"
         android:layout_height="4dp"
@@ -15,13 +16,13 @@
         android:layout_marginBottom="20dp"
         android:background="#D1D1D6" />
 
-    <!-- Big Product Graphic Display Area -->
+    <!-- Selected menu item image -->
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="220dp"
+        android:layout_marginBottom="16dp"
         app:cardCornerRadius="16dp"
-        app:cardElevation="0dp"
-        android:layout_marginBottom="16dp">
+        app:cardElevation="0dp">
 
         <ImageView
             android:id="@+id/detailImageView"
@@ -29,70 +30,74 @@
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
             android:src="@drawable/crispy_beef_burger" />
+
     </androidx.cardview.widget.CardView>
 
-    <!-- Product Title Name -->
     <TextView
         android:id="@+id/detailNameTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Food Title Name"
+        android:text="Menu Item"
+        android:textColor="@android:color/black"
         android:textSize="24sp"
-        android:textStyle="bold"
-        android:textColor="@android:color/black" />
+        android:textStyle="bold" />
 
-    <!-- Product Price Tag -->
     <TextView
         android:id="@+id/detailPriceTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="$0.00"
+        android:text="Rs. 0"
+        android:textColor="?attr/colorPrimary"
         android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="?attr/colorPrimary" />
+        android:textStyle="bold" />
 
-    <!-- Professional Aesthetic Horizontal Chips for Dietary/Delivery Info -->
+    <!-- Labels populated according to selected item type -->
     <LinearLayout
+        android:id="@+id/detailInfoChips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:layout_marginTop="12dp"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="16dp"
+        android:orientation="horizontal">
 
         <com.google.android.material.chip.Chip
-            style="@style/Widget.Material3.Button.ElevatedButton"
+            android:id="@+id/detailPrimaryChip"
+            style="@style/Widget.Material3.Chip.Assist"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🔥 Hot &amp; Fresh"
-            android:layout_marginEnd="8dp" />
+            android:layout_marginEnd="8dp"
+            android:checkable="false"
+            android:text="Hot &amp; Fresh" />
 
         <com.google.android.material.chip.Chip
-            style="@style/Widget.Material3.Button.ElevatedButton"
+            android:id="@+id/detailSecondaryChip"
+            style="@style/Widget.Material3.Chip.Assist"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="⏱️ 20-30 mins" />
+            android:checkable="false"
+            android:text="20–30 mins" />
+
     </LinearLayout>
 
-    <!-- Comprehensive Section Header -->
     <TextView
+        android:id="@+id/detailSectionTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Description"
+        android:textColor="@android:color/black"
         android:textSize="16sp"
-        android:textStyle="bold"
-        android:textColor="@android:color/black" />
+        android:textStyle="bold" />
 
-    <!-- Comprehensive Expanded Product Description -->
     <TextView
         android:id="@+id/detailDescTextView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="24dp"
-        android:text="Detailed description of the selected meal goes directly over here to help customers choose items safely."
-        android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
-        android:lineSpacingMultiplier="1.2" />
+        android:lineSpacingMultiplier="1.2"
+        android:text="Item description"
+        android:textColor="@color/drink_brown"
+        android:textSize="14sp" />
 
 </LinearLayout>

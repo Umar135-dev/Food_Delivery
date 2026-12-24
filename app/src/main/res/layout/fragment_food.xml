@@ -37,8 +37,8 @@
                 app:closeIcon="@android:drawable/ic_menu_close_clear_cancel"
                 app:iconifiedByDefault="false"
                 app:queryBackground="@android:color/transparent"
-                app:queryHint="Search food..."
-                app:searchIcon="@android:drawable/ic_menu_search"
+                app:queryHint="Search food or drinks..."
+                app:searchIcon="@android:drawable/ic_search_category_default"
                 app:submitBackground="@android:color/transparent" />
         </com.google.android.material.card.MaterialCardView>
 
@@ -63,7 +63,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    >
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -71,16 +72,16 @@
                         android:letterSpacing="0.15"
                         android:text="FREE DELIVERY"
                         android:textColor="@color/gold"
-                        android:textSize="12sp"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="On orders over $30"
+                        android:text="On orders above 2000"
                         android:textColor="@android:color/white"
-                        android:textSize="20sp"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -89,14 +90,8 @@
                         android:layout_marginTop="2dp"
                         android:text="Hot, fresh and at your door fast"
                         android:textColor="#B3FFFFFF"
-                        android:textSize="13sp" />
+                        android:textSize="16sp" />
                 </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🍔"
-                    android:textSize="46sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -112,25 +107,26 @@
             <View
                 android:layout_width="4dp"
                 android:layout_height="20dp"
-                android:background="@color/orange_primary" />
+                android:background="@color/gold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
-                android:text="Popular Dishes"
+                android:text="Popular Items"
                 android:textColor="@color/dark_header"
                 android:textSize="18sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Category chips -->
+        <!-- Category chips: HorizontalScrollView has exactly one direct child (ChipGroup). -->
         <HorizontalScrollView
             android:id="@+id/categoryScrollView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="8dp"
+            android:fillViewport="false"
             android:overScrollMode="never"
             android:scrollbars="none">
 
@@ -162,7 +158,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🍔 Burgers"
+                    android:text="Burgers"
                     android:textColor="@color/chip_text_color"
                     app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_color_bg"
@@ -175,7 +171,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🥪 Sandwiches"
+                    android:text="Sandwiches"
                     android:textColor="@color/chip_text_color"
                     app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_color_bg"
@@ -188,7 +184,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🍟 Fries"
+                    android:text="Fries"
                     android:textColor="@color/chip_text_color"
                     app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_color_bg"
@@ -196,12 +192,13 @@
                     app:chipStrokeColor="@color/chip_stroke_color"
                     app:chipStrokeWidth="1dp" />
 
+
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chipPizza"
+                    android:id="@+id/chipDrinks"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🍕 Pizza"
+                    android:text="Drinks"
                     android:textColor="@color/chip_text_color"
                     app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_color_bg"
@@ -216,7 +213,9 @@
             android:id="@+id/shimmerViewContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:shimmer_auto_start="true">
+            app:shimmer_auto_start="false"
+            app:shimmer_duration="650"
+            app:shimmer_repeat_count="-1">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -229,7 +228,7 @@
             </LinearLayout>
         </com.facebook.shimmer.ShimmerFrameLayout>
 
-        <!-- Menu list: no own scrolling, the whole screen scrolls instead -->
+        <!-- Menu list -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewFood"
             android:layout_width="match_parent"
@@ -255,13 +254,6 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🔍"
-                android:textSize="48sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:text="No matches found"
                 android:textColor="@color/dark_header"
                 android:textSize="20sp"
@@ -272,7 +264,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:gravity="center"
-                android:text="Try another spelling or a different dish"
+                android:text="Try another spelling or a different item"
                 android:textColor="@android:color/darker_gray"
                 android:textSize="14sp" />
         </LinearLayout>

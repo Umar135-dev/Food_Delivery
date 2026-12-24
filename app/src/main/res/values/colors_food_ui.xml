@@ -3,7 +3,7 @@
     <color name="orange_primary">#FF8A00</color>
     <color name="dark_header">#2B2B2B</color>
     <color name="page_bg">#FFF6EE</color>
-    <color name="text_primary">#1E1E1E</color>
+    <color name="text_primary">#FFD700</color>
     <color name="text_secondary">#8E8E8E</color>
     <color name="stroke_light">#E6E6E6</color>
     <color name="danger_red">#E53935</color>

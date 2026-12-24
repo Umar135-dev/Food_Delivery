@@ -3,6 +3,7 @@ package com.example.menu_app.activities
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -21,15 +22,23 @@ class OrderConfirmationActivity : AppCompatActivity() {
         private const val EXTRA_ETA = "eta_minutes"
         private const val EXTRA_ITEMS = "items_summary"
         private const val EXTRA_ADDRESS = "address_summary"
+        private const val EXTRA_NOTIFICATION_SUMMARY = "notification_summary"
 
-        fun start(context: Context, order: PlaceOrderResult, itemsSummary: String, addressSummary: String) {
+        fun start(
+            context: Context,
+            order: PlaceOrderResult,
+            itemsSummary: String,
+            addressSummary: String,
+            notificationSummary: String = ""
+        ) {
             context.startActivity(
                 Intent(context, OrderConfirmationActivity::class.java)
-                    .putExtra(EXTRA_ORDER_ID, order.orderId)
+                    .putExtra(EXTRA_ORDER_ID, order.displayOrderId)
                     .putExtra(EXTRA_TOTAL_CENTS, order.totals.totalCents)
                     .putExtra(EXTRA_ETA, order.etaMinutes)
                     .putExtra(EXTRA_ITEMS, itemsSummary)
                     .putExtra(EXTRA_ADDRESS, addressSummary)
+                    .putExtra(EXTRA_NOTIFICATION_SUMMARY, notificationSummary)
             )
         }
     }
@@ -41,8 +50,9 @@ class OrderConfirmationActivity : AppCompatActivity() {
         applySystemBarInsets()
 
         val eta = intent.getIntExtra(EXTRA_ETA, 0)
+        val displayOrderId = intent.getStringExtra(EXTRA_ORDER_ID).orEmpty()
         findViewById<TextView>(R.id.tvOrderId).text =
-            "Order ID: #${intent.getStringExtra(EXTRA_ORDER_ID).orEmpty()}"
+            if (displayOrderId.isNotBlank()) "Order ID: #$displayOrderId" else "Order number unavailable"
         findViewById<TextView>(R.id.tvConfirmItems).text = intent.getStringExtra(EXTRA_ITEMS).orEmpty()
         findViewById<TextView>(R.id.tvConfirmAddress).text =
             "Delivering to: ${intent.getStringExtra(EXTRA_ADDRESS).orEmpty()}"
@@ -50,6 +60,12 @@ class OrderConfirmationActivity : AppCompatActivity() {
             if (eta > 0) "Estimated delivery: about $eta minutes" else ""
         findViewById<TextView>(R.id.tvConfirmTotal).text =
             Money.format(intent.getLongExtra(EXTRA_TOTAL_CENTS, 0L))
+
+        // Show the actual email/SMS submission results returned by the checkout server.
+        val notice = findViewById<TextView>(R.id.tvConfirmNotice)
+        val noticeText = intent.getStringExtra(EXTRA_NOTIFICATION_SUMMARY).orEmpty()
+        notice.text = noticeText
+        notice.visibility = if (noticeText.isBlank()) View.GONE else View.VISIBLE
 
         findViewById<Button>(R.id.btnViewOrders).setOnClickListener {
             startActivity(Intent(this, OrderHistoryActivity::class.java))
@@ -63,13 +79,13 @@ class OrderConfirmationActivity : AppCompatActivity() {
         })
     }
 
-
     private fun goHome() {
-        val launch = packageManager.getLaunchIntentForPackage(packageName)
-        if (launch != null) {
-            launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(launch)
+        // Return directly to MainActivity; never relaunch the launcher splash.
+        val homeIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
+        startActivity(homeIntent)
         finish()
     }
 }

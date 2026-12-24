@@ -1,42 +1,47 @@
 <resources>
-
-    <!-- Main app theme: Material3 (AppCompat-based), used after the splash -->
+    <!--  Main application theme  -->
     <style name="Theme.Menu_App" parent="Theme.Material3.DayNight.NoActionBar">
-
-
-        <!-- Your existing theme items -->
-
-        <item name="colorPrimary">@color/orange_primary</item>
-        <item name="colorOnPrimary">@android:color/white</item>
-        <item name="colorPrimaryContainer">#FFE8D1</item>
-        <item name="colorOnPrimaryContainer">@color/dark_header</item>
-        <item name="colorSecondary">@color/orange_primary</item>
-        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimary">@color/gold</item>
+        <item name="colorOnPrimary">@color/on_gold</item>
+        <item name="colorPrimaryContainer">@color/gold</item>
+        <item name="colorOnPrimaryContainer">@color/on_gold</item>
+        <item name="colorSecondary">@color/gold</item>
+        <item name="colorOnSecondary">@color/on_gold</item>
+        <item name="colorSecondaryContainer">@color/gold</item>
+        <item name="colorOnSecondaryContainer">@color/on_gold</item>
     </style>
 
-    <!-- Splash theme: only for the launcher activity (AuthActivity) -->
+    <!-- System splash stays light in both Day and Night mode. -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/dark_header</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
-        <item name="windowSplashScreenAnimationDuration">300</item>
+        <item name="windowSplashScreenBackground">@color/drink_cream</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/bike</item>
         <item name="postSplashScreenTheme">@style/Theme.Menu_App</item>
+        <item name="android:windowBackground">@color/drink_cream</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-
-    <style name="NavPillIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">#FFE8D1</item>
-        <item name="android:width">48dp</item>
-        <item name="android:height">26dp</item>
+    <style name="ShapeAppearance.MenuApp.NavPill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
-
-    <style name="CustomMenuTextAppearance" parent="TextAppearance.Material3.LabelMedium">
+    <style name="NavPillIndicator" parent="">
+        <item name="android:color">@color/gold</item>
+        <item name="android:width">60dp</item>
+        <item name="android:height">32dp</item>
+        <item name="marginHorizontal">4dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.MenuApp.NavPill</item>
+    </style>
+    <style name="CustomMenuTextAppearance" parent="TextAppearance.AppCompat.Caption">
         <item name="android:textSize">11sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
     </style>
-
-
-
-    <!-- Existing style (dark screens, e.g. Login): unchanged, color tags removed -->
+    <!--  Authentication fields  -->
     <style name="AuthField">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -51,8 +56,7 @@
         <item name="android:maxLines">1</item>
         <item name="android:textStyle">bold</item>
     </style>
-
-    <!-- NEW: label above each field on the register screen -->
+    <!--  Registration labels  -->
     <style name="AuthLabel">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -61,8 +65,7 @@
         <item name="android:textColor">#333333</item>
         <item name="android:textSize">13sp</item>
     </style>
-
-    <!-- NEW: light pill input for the register screen -->
+    <!--  Registration input fields  -->
     <style name="RegisterField">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">52dp</item>
@@ -74,6 +77,32 @@
         <item name="android:textSize">14sp</item>
         <item name="android:maxLines">1</item>
     </style>
-
-
+    <!--  Gold-focused input fields  -->
+    <style name="ThemeOverlay.MenuApp.Field" parent="">
+        <item name="colorControlActivated">@color/gold</item>
+        <item name="colorAccent">@color/gold</item>
+        <item name="android:textColorHighlight">#66F9C20E</item>
+    </style>
+    <!--  Outlined text input  -->
+    <style name="Widget.MenuApp.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="android:theme">@style/ThemeOverlay.MenuApp.Field</item>
+        <item name="boxBackgroundColor">@color/drink_cream</item>
+        <item name="boxStrokeColor">@color/field_stroke_selector</item>
+        <item name="boxStrokeErrorColor">@color/error_red</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="hintTextColor">@color/field_hint_selector</item>
+        <item name="android:textColorHint">@color/drink_muted</item>
+        <item name="errorTextColor">@color/error_red</item>
+        <item name="errorIconTint">@color/error_red</item>
+    </style>
+    <!--  Text input edit text  -->
+    <style name="Widget.MenuApp.EditText" parent="Widget.MaterialComponents.TextInputEditText.OutlinedBox">
+        <item name="android:textColor">@color/drink_brown</item>
+        <item name="android:textColorHint">@color/drink_muted</item>
+        <item name="android:textColorHighlight">#66F9C20E</item>
+        <item name="android:textSize">15sp</item>
+    </style>
 </resources>

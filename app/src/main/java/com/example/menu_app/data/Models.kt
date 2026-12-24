@@ -2,6 +2,9 @@ package com.example.menu_app.data
 
 import com.example.menu_app.utils.Money
 import com.google.firebase.firestore.FieldValue
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 
 data class MenuItem(
@@ -31,47 +34,85 @@ data class CartItem(
     val lineTotalCents: Long get() = Money.toCents(unitPrice) * quantity
 }
 
+
 data class Address(
     val id: String = "",
     val label: String = "Home",
     val fullName: String,
     val phone: String,
-    val pincode: String,
-    val state: String,
-    val city: String,
-    val house: String,
-    val roadArea: String
+    val pincode: String = "",
+    val state: String = "",
+    val city: String = "",
+    val house: String = "",
+    val roadArea: String = "",
+    val formattedAddress: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null
 ) {
 
-    fun toRequestMap(): Map<String, Any> = mapOf(
-        "label" to label,
-        "fullName" to fullName,
-        "phone" to phone,
-        "pincode" to pincode,
-        "state" to state,
-        "city" to city,
-        "house" to house,
-        "roadArea" to roadArea
-    )
+    fun toRequestMap(): Map<String, Any> {
+        val result = mutableMapOf<String, Any>(
+            "label" to label,
+            "fullName" to fullName,
+            "phone" to phone,
+            "pincode" to pincode,
+            "state" to state,
+            "city" to city,
+            "house" to house,
+            "roadArea" to roadArea,
+            "formattedAddress" to formattedAddress
+        )
 
+        latitude?.let { result["latitude"] = it }
+        longitude?.let { result["longitude"] = it }
+
+        return result
+    }
 
     fun toFirestoreMap(): Map<String, Any> =
         toRequestMap() + ("updatedAt" to FieldValue.serverTimestamp())
 
-    fun summary(): String = "$house, $roadArea, $city, $state $pincode"
+    fun summary(): String {
+        if (formattedAddress.isNotBlank()) return formattedAddress
+
+        return listOf(house, roadArea, city, state, pincode)
+            .filter { it.isNotBlank() }
+            .joinToString(", ")
+    }
 
     companion object {
-        fun fromMap(map: Map<*, *>, id: String = ""): Address = Address(
-            id = id,
-            label = map["label"] as? String ?: "Home",
-            fullName = map["fullName"] as? String ?: "",
-            phone = map["phone"] as? String ?: "",
-            pincode = map["pincode"] as? String ?: "",
-            state = map["state"] as? String ?: "",
-            city = map["city"] as? String ?: "",
-            house = map["house"] as? String ?: "",
-            roadArea = map["roadArea"] as? String ?: ""
-        )
+        fun fromMap(map: Map<*, *>, id: String = ""): Address {
+            fun firstText(vararg keys: String): String =
+                keys.firstNotNullOfOrNull { key ->
+                    (map[key] as? String)?.trim()?.takeIf { it.isNotEmpty() }
+                }.orEmpty()
+
+            val roadArea = firstText("roadArea", "street", "area")
+            val formattedAddress = firstText(
+                "formattedAddress",
+                "addressLine",
+                "fullAddress",
+                "address",
+                "roadArea",
+                "street",
+                "area"
+            )
+
+            return Address(
+                id = id,
+                label = firstText("label").ifBlank { "Home" },
+                fullName = firstText("fullName", "name"),
+                phone = firstText("phone", "phoneNumber"),
+                pincode = firstText("pincode", "postalCode"),
+                state = firstText("state", "adminArea"),
+                city = firstText("city", "locality"),
+                house = firstText("house", "houseNumber", "apartment"),
+                roadArea = roadArea,
+                formattedAddress = formattedAddress,
+                latitude = (map["latitude"] as? Number)?.toDouble(),
+                longitude = (map["longitude"] as? Number)?.toDouble()
+            )
+        }
     }
 }
 
@@ -92,16 +133,51 @@ data class OrderLine(
 )
 
 data class OrderSummary(
+    /** Firestore document ID. Keep private to data operations; do not show it to customers. */
     val orderId: String,
     val status: String,
     val createdAtMillis: Long,
     val items: List<OrderLine>,
     val totals: OrderTotals,
+    /** Immutable address submitted with this specific order, never the user's latest profile address. */
     val address: Address?,
     val deliveryInstructions: String,
-    val orderNotes: String
-)
+    val orderNotes: String,
+    /** Human-readable order number returned by the server, for example ORD-000123. */
+    val displayOrderId: String = ""
+) {
+    /** Stable fallback for older records created before displayOrderId was introduced. */
+    val displayNumber: String
+        get() = displayOrderId.takeIf { it.isNotBlank() }
+            ?: if (createdAtMillis > 0L) {
+                "ORD-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(createdAtMillis))}"
+            } else {
+                "ORD-LEGACY"
+            }
+}
 
 data class QuoteResult(val totals: OrderTotals, val etaMinutes: Int)
 
-data class PlaceOrderResult(val orderId: String, val totals: OrderTotals, val etaMinutes: Int)
+data class NotificationChannelResult(
+    /** sent, not_configured, no_recipient, invalid_phone, failed, or unknown. */
+    val status: String = "unknown",
+    /** Masked destination returned by the server, such as u***@gmail.com or 0300*****67. */
+    val destination: String = "",
+    val detail: String = ""
+)
+
+data class OrderNotificationResult(
+    val email: NotificationChannelResult = NotificationChannelResult(),
+    val sms: NotificationChannelResult = NotificationChannelResult()
+)
+
+data class PlaceOrderResult(
+    /** Internal Firestore document ID. Used for server-side identity/idempotency only. */
+    val orderId: String,
+    val totals: OrderTotals,
+    val etaMinutes: Int,
+    /** Customer-facing sequential order number. */
+    val displayOrderId: String = "",
+    /** Real email/SMS attempt results returned by the checkout server. */
+    val notifications: OrderNotificationResult = OrderNotificationResult()
+)

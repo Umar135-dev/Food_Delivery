@@ -7,10 +7,8 @@ const { getApps, initializeApp, cert } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { FieldValue, getFirestore } = require("firebase-admin/firestore");
 
-// -----------------------------------------------------------------------------
-// Firebase Admin initialization
-// -----------------------------------------------------------------------------
 
+Object.assign(exports, require("./orderNotifications"));
 if (getApps().length === 0) {
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 

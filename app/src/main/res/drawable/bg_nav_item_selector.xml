@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Selected navigation item -->
+    <item android:state_checked="true">
+
+        <inset
+            android:insetLeft="5dp"
+            android:insetTop="7dp"
+            android:insetRight="5dp"
+            android:insetBottom="7dp">
+
+            <shape android:shape="rectangle">
+
+                <solid android:color="#FFF1C7" />
+
+                <corners android:radius="18dp" />
+
+                <stroke
+                    android:width="1dp"
+                    android:color="#F1DFA9" />
+
+            </shape>
+
+        </inset>
+
+    </item>
+
+    <!-- Pressed navigation item -->
+    <item android:state_pressed="true">
+
+        <inset
+            android:insetLeft="5dp"
+            android:insetTop="7dp"
+            android:insetRight="5dp"
+            android:insetBottom="7dp">
+
+            <shape android:shape="rectangle">
+
+                <solid android:color="#FFF8E8" />
+
+                <corners android:radius="18dp" />
+
+            </shape>
+
+        </inset>
+
+    </item>
+
+    <!-- Inactive navigation item -->
+    <item>
+        <color android:color="@android:color/transparent" />
+    </item>
+
+</selector>

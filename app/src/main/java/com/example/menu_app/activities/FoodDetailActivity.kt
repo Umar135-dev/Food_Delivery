@@ -98,22 +98,13 @@ class FoodDetailActivity : AppCompatActivity() {
         loadItem(menuItemId)
     }
 
-    /**
-     * This screen's dark header draws behind the status bar, so instead of padding the whole
-     * screen we only push the back/heart buttons down and lift the bottom button bar.
-     */
+
     private fun applyDetailInsets() {
         val density = resources.displayMetrics.density
         val baseMargin = (20 * density).toInt()
         val baseBottom = (16 * density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            listOf(R.id.btnBack, R.id.btnFavorite).forEach { id ->
-                val v = findViewById<View>(id)
-                val lp = v.layoutParams as ViewGroup.MarginLayoutParams
-                lp.topMargin = baseMargin + bars.top
-                v.layoutParams = lp
-            }
             val bar = findViewById<View>(R.id.buttonBar)
             bar.setPadding(bar.paddingLeft, bar.paddingTop, bar.paddingRight, baseBottom + bars.bottom)
             insets

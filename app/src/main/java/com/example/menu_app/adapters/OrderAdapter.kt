@@ -43,7 +43,7 @@ class OrderAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val order = getItem(position)
-        holder.tvOrderId.text = "#${order.orderId}"
+        holder.tvOrderId.text = "#${order.displayNumber}"
         holder.tvStatus.text = order.status.replaceFirstChar { it.uppercase() }
         holder.tvDate.text =
             if (order.createdAtMillis > 0) dateFormat.format(Date(order.createdAtMillis)) else ""

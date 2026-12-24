@@ -29,7 +29,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="#ORD-000000"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/drink_brown"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
                 android:paddingEnd="12dp"
                 android:paddingBottom="4dp"
                 android:text="Delivered"
-                android:textColor="@color/orange_primary"
+                android:textColor="@color/drink_brown"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -53,7 +53,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="26 Oct 2026, 2:10 PM"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/drink_brown"
             android:textSize="12sp" />
 
         <TextView
@@ -64,7 +64,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:text="2 x Beef Burger, 1 x Fries"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/drink_brown"
             android:textSize="14sp" />
 
         <LinearLayout
@@ -79,8 +79,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="$13.18"
-                android:textColor="@color/orange_primary"
+                android:text="Rs"
+                android:textColor="@color/drink_brown"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -93,7 +93,7 @@
                 android:paddingEnd="20dp"
                 android:text="View"
                 android:textAllCaps="false"
-                android:textColor="@color/orange_primary" />
+                android:textColor="@color/drink_brown" />
 
             <Button
                 android:id="@+id/btnReorder"
@@ -101,11 +101,12 @@
                 android:layout_height="40dp"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/bg_btn_primary"
+                android:backgroundTint="@color/gold"
                 android:paddingStart="20dp"
                 android:paddingEnd="20dp"
                 android:text="Reorder"
                 android:textAllCaps="false"
-                android:textColor="@android:color/white" />
+                android:textColor="@color/on_gold" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

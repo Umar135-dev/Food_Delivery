@@ -1,33 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Outer gold ring -->
+    <!-- Light circular badge with the existing Zayqa gold border. -->
     <item
-        android:width="190dp"
-        android:height="190dp"
+        android:width="224dp"
+        android:height="224dp"
         android:gravity="center">
+
         <shape android:shape="oval">
-            <gradient
-                android:angle="135"
-                android:endColor="@color/orange_primary"
-                android:startColor="@color/gold" />
+            <solid android:color="@color/white" />
+            <stroke
+                android:width="8dp"
+                android:color="@color/gold" />
         </shape>
+
     </item>
 
-    <!-- Inner dark disc, which leaves a ring -->
+    <!-- Original bike.png aspect ratio is 515 x 388, approximately 1.327:1. -->
     <item
-        android:width="174dp"
-        android:height="174dp"
+        android:width="159dp"
+        android:height="120dp"
         android:gravity="center">
-        <shape android:shape="oval">
-            <solid android:color="@color/dark_header" />
-        </shape>
+
+        <bitmap
+            android:src="@drawable/bike"
+            android:gravity="fill" />
+
     </item>
 
-    <!-- Logo, kept well inside the circle so nothing is cropped -->
-    <item
-        android:width="105dp"
-        android:height="105dp"
-        android:gravity="center"
-        android:drawable="@drawable/bike" />
 </layer-list>

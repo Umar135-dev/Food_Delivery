@@ -5,45 +5,52 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import java.util.Locale
 
+
 class MenuViewModel : ViewModel() {
 
     private var currentSearchQuery = ""
     private var currentSelectedCategory = "All"
 
-    // LiveData container mapping to bind data changes directly to active view subscribers
     private val _filteredFoodList = MutableLiveData<List<FoodItem>>()
     val filteredFoodList: LiveData<List<FoodItem>> get() = _filteredFoodList
 
     init {
-        // Hydrate layout parameters state loop context definitions upon startup sequence check
         filterMenuData()
     }
 
     fun setSearchQuery(query: String) {
-        currentSearchQuery = query.trim().lowercase(Locale.getDefault())
+        currentSearchQuery = query.trim().lowercase(Locale.ROOT)
         filterMenuData()
     }
 
     fun setCategory(category: String) {
-        currentSelectedCategory = category
+        currentSelectedCategory = category.trim()
         filterMenuData()
     }
 
     private fun filterMenuData() {
+        val selectedCategory = currentSelectedCategory.lowercase(Locale.ROOT)
+        val query = currentSearchQuery
+
         val filtered = foodList.filter { item ->
-            val matchesCategory = when (currentSelectedCategory) {
-                "Burgers" -> item.name.contains("Burger", ignoreCase = true)
-                "Sandwiches" -> item.name.contains("Sandwich", ignoreCase = true)
-                "Fries" -> item.name.contains("Fries", ignoreCase = true)
-                "Pizza" -> item.name.contains("Pizza", ignoreCase = true)
-                else -> true
+            val matchesCategory = when (selectedCategory) {
+                "all", "" -> true
+                "burgers" -> item.name.contains("Burger", ignoreCase = true)
+                "sandwiches" -> item.name.contains("Sandwich", ignoreCase = true)
+                "fries" -> item.name.contains("Fries", ignoreCase = true)
+                "pizza" -> item.name.contains("Pizza", ignoreCase = true)
+                "drinks" -> item.category.equals("Drinks", ignoreCase = true)
+                "food" -> !item.category.equals("Drinks", ignoreCase = true)
+                else -> item.category.equals(currentSelectedCategory, ignoreCase = true)
             }
 
-            val matchesSearch = item.name.lowercase(Locale.getDefault()).contains(currentSearchQuery) ||
-                    item.description.lowercase(Locale.getDefault()).contains(currentSearchQuery)
+            val matchesSearch = query.isBlank() ||
+                    item.name.lowercase(Locale.ROOT).contains(query) ||
+                    item.description.lowercase(Locale.ROOT).contains(query)
 
             matchesCategory && matchesSearch
         }
+
         _filteredFoodList.value = filtered
     }
 }

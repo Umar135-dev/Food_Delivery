@@ -34,18 +34,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/btnBack" />
 
-    <ImageButton
-        android:id="@+id/btnFavorite"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginEnd="20dp"
-        android:background="@android:color/transparent"
-        android:contentDescription="Favorites"
-        android:padding="8dp"
-        android:src="@drawable/ic_heart"
-        app:layout_constraintBottom_toBottomOf="@id/btnBack"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/btnBack" />
+
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/sheet"
@@ -78,7 +67,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Your cart is empty"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/drink_brown"
             android:textSize="16sp"
             android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@id/summaryBox"
@@ -110,16 +99,17 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Subtotal:"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/drink_brown"
                     android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tvSubtotalValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="$0.00"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                    android:text="Rs"
+                    android:textColor="@color/drink_brown"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout
@@ -133,16 +123,17 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Delivery charge:"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/drink_brown"
                     android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tvDeliveryValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="$0.00"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                    android:text="Rs"
+                    android:textColor="@color/drink_brown"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout
@@ -156,16 +147,17 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Tax:"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/drink_brown"
                     android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tvTaxValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="$0.00"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                    android:text="Rs"
+                    android:textColor="@color/drink_brown"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout
@@ -179,7 +171,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Total"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/drink_brown"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -187,8 +179,8 @@
                     android:id="@+id/tvTotalValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="$0.00"
-                    android:textColor="@color/text_primary"
+                    android:text="Rs"
+                    android:textColor="@color/drink_brown"
                     android:textSize="16sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -198,9 +190,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Final price is confirmed by the server at checkout"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+                android:text="Final total is shown at checkout."
+                android:textColor="@color/drink_brown"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnCheckout"
@@ -210,7 +202,7 @@
                 android:backgroundTint="@color/gold"
                 android:text="Checkout"
                 android:textAllCaps="false"
-                android:textColor="@android:color/white" />
+                android:textColor="@color/on_gold" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

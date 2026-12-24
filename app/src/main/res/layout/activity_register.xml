@@ -63,34 +63,112 @@
 
 
 
-            <EditText
-                android:id="@+id/nameTxt"
-                style="@style/RegisterField"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:hint="@string/enter_your_name"
-                android:inputType="textPersonName" />
+                app:boxCornerRadiusBottomEnd="28dp"
+                app:boxCornerRadiusBottomStart="28dp"
+                app:boxCornerRadiusTopEnd="28dp"
+                app:boxCornerRadiusTopStart="28dp"
+                app:boxStrokeColor="@color/gold"
+                app:hintTextColor="#8A8A8A"
+                app:startIconDrawable="@drawable/ic_profile"
+                app:startIconTint="#6B6B6B">
 
-            <EditText
-                android:id="@+id/emailTxt"
-                style="@style/RegisterField"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/nameTxt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="name"
+                    android:inputType="textPersonName"
+                    android:maxLines="1"
+                    android:textColor="#111111"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:hint="Enter Your Email"
-                android:inputType="textEmailAddress" />
+                app:boxCornerRadiusBottomEnd="28dp"
+                app:boxCornerRadiusBottomStart="28dp"
+                app:boxCornerRadiusTopEnd="28dp"
+                app:boxCornerRadiusTopStart="28dp"
+                app:boxStrokeColor="@color/gold"
+                app:hintTextColor="#8A8A8A"
+                app:startIconDrawable="@drawable/ic_email"
+                app:startIconTint="#6B6B6B">
 
-            <EditText
-                android:id="@+id/passowrdTxt"
-                style="@style/RegisterField"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/emailTxt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="emailAddress"
+                    android:inputType="textEmailAddress"
+                    android:maxLines="1"
+                    android:textColor="#111111"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:hint="Enter Your Password"
-                android:inputType="textPassword" />
+                app:boxCornerRadiusBottomEnd="28dp"
+                app:boxCornerRadiusBottomStart="28dp"
+                app:boxCornerRadiusTopEnd="28dp"
+                app:boxCornerRadiusTopStart="28dp"
+                app:boxStrokeColor="@color/gold"
+                app:endIconMode="password_toggle"
+                app:endIconTint="#6B6B6B"
+                app:hintTextColor="#8A8A8A"
+                app:startIconDrawable="@drawable/ic_lock"
+                app:startIconTint="#6B6B6B">
 
-            <EditText
-                android:id="@+id/confirmpasswordTxt"
-                style="@style/RegisterField"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/passowrdTxt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="newPassword"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:textColor="#111111"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:hint="Confirm Your Password"
-                android:inputType="textPassword" />
+                app:boxCornerRadiusBottomEnd="28dp"
+                app:boxCornerRadiusBottomStart="28dp"
+                app:boxCornerRadiusTopEnd="28dp"
+                app:boxCornerRadiusTopStart="28dp"
+                app:boxStrokeColor="@color/gold"
+                app:endIconMode="password_toggle"
+                app:endIconTint="#6B6B6B"
+                app:hintTextColor="#8A8A8A"
+                app:startIconDrawable="@drawable/ic_lock"
+                app:startIconTint="#6B6B6B">
 
-
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/confirmpasswordTxt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="newPassword"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:textColor="#111111"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
             <CheckBox
                 android:id="@+id/termsCheck"
                 android:layout_width="wrap_content"
@@ -133,7 +211,7 @@
                 android:gravity="center"
                 android:padding="8dp"
                 android:text="Already have an account? Log in"
-                android:textColor="#333333"
+                android:textColor="#555555"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>

@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.menu_app.model.CartManager
 import com.example.menu_app.R
 import com.example.menu_app.model.FoodItem
+import com.example.menu_app.utils.Money
 
 class FoodAdapter(
     private var foodList: List<FoodItem>,
@@ -50,9 +51,12 @@ class FoodAdapter(
         holder.foodImage.setImageResource(currentItem.imageResId)
         holder.foodName.text = currentItem.name
         holder.foodDesc.text = currentItem.description
-        holder.foodPrice.text = currentItem.price
+        holder.foodPrice.text = Money.formatRupees(currentItem.price)
+        holder.btnAddToCart.isEnabled = currentItem.available
+        holder.btnPlus.isEnabled = currentItem.available
+        holder.btnMinus.isEnabled = currentItem.available
 
-        // DYNAMIC EVALUATION CHECKPOINT: Read the current shared quantity map states
+        // Read the current shared cart quantity for this menu item.
         val currentQty = CartManager.getQuantity(currentItem)
         if (currentQty > 0) {
             holder.btnAddToCart.visibility = View.GONE

@@ -1,4 +1,5 @@
 package com.example.menu_app.activities
+
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -11,18 +12,23 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.menu_app.R
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
+import android.graphics.Color
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 
 class ActivityRegister : AppCompatActivity() {
 
-    // Declare the Firebase Auth instance variable
+
     private lateinit var auth: FirebaseAuth
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_register)
 
-        // Initialize the Firebase Auth instance
+
         auth = FirebaseAuth.getInstance()
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -37,8 +43,35 @@ class ActivityRegister : AppCompatActivity() {
         val confirmPasswordInput = findViewById<EditText>(R.id.confirmpasswordTxt)
         val buttonInput = findViewById<Button>(R.id.signupTxt)
         val loginLink = findViewById<TextView>(R.id.loginLinkTxt)
+        // Style the login footer to match the Login screen.
+        val footerText = "Already have an account? Log in"
+        val spannable = SpannableString(footerText)
 
-        // "Already have an account? Log in" -> back to the login screen
+        val loginStart = footerText.indexOf("Log in")
+        val loginEnd = loginStart + "Log in".length
+
+// Dark grey for the complete footer.
+        spannable.setSpan(
+            ForegroundColorSpan(Color.parseColor("#555555")),
+            0,
+            footerText.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+// Gold-brown for Log in.
+        spannable.setSpan(
+            ForegroundColorSpan(Color.parseColor("#A66F00")),
+            loginStart,
+            loginEnd,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        loginLink.setText(
+            spannable,
+            TextView.BufferType.SPANNABLE
+        )
+
+
         loginLink.setOnClickListener {
             finish()
         }

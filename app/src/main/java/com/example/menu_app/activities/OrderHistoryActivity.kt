@@ -85,16 +85,26 @@ class OrderHistoryActivity : AppCompatActivity() {
             appendLine("Delivery: ${Money.format(order.totals.deliveryCents)}")
             appendLine("Tax: ${Money.format(order.totals.taxCents)}")
             appendLine("Total: ${Money.format(order.totals.totalCents)}")
-            order.address?.let {
-                appendLine()
-                appendLine("Deliver to: ${it.fullName}, ${it.summary()}")
+            appendLine()
+            appendLine("Delivery address:")
+            val savedOrderAddress = order.address
+            if (savedOrderAddress != null && savedOrderAddress.summary().isNotBlank()) {
+                if (savedOrderAddress.fullName.isNotBlank()) {
+                    appendLine("Name: ${savedOrderAddress.fullName}")
+                }
+                if (savedOrderAddress.phone.isNotBlank()) {
+                    appendLine("Phone: ${savedOrderAddress.phone}")
+                }
+                appendLine(savedOrderAddress.summary())
+            } else {
+                appendLine("Address was not saved in this order record.")
             }
             if (order.deliveryInstructions.isNotBlank()) appendLine("Instructions: ${order.deliveryInstructions}")
             if (order.orderNotes.isNotBlank()) appendLine("Order notes: ${order.orderNotes}")
         }
 
         AlertDialog.Builder(this)
-            .setTitle("Order #${order.orderId}")
+            .setTitle("Order #${order.displayNumber}")
             .setMessage(text.trim())
             .setPositiveButton("Close", null)
             .show()
