@@ -7,6 +7,9 @@ const { getApps, initializeApp, cert } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { FieldValue, getFirestore } = require("firebase-admin/firestore");
 
+const { createAdminRouter } = require("./admin/router");
+const { ApiError, cleanText, sendError } = require("./apiErrors");
+const { loadPricing, readPriceCents } = require("./pricing");
 const { normalizeOrder } = require("./orderMessages");
 const { sendOrderNotifications } = require("./orderNotifications");
 
@@ -57,50 +60,12 @@ const PORT = Number(process.env.PORT) || 3000;
 // Order configuration
 // -----------------------------------------------------------------------------
 
-// All totals use the currency minor unit (paisa for PKR).
-// Current legacy values equal Rs. 2.99 delivery / Rs. 30.00 free-delivery threshold.
-// Replace both values with your actual Pakistani pricing policy before production.
-const DELIVERY_FEE_CENTS = 299;
-const FREE_DELIVERY_FROM_CENTS = 3000;
-const TAX_PERCENT = 5;
 const DEFAULT_MAX_QUANTITY = 10;
 const MAX_CART_LINES = 30;
-const MAX_TEXT_LENGTH = 1000;
 const ETA_MINUTES = 0;
 
 // Longest time checkout waits for the email and SMS providers.
 const NOTIFICATION_TIMEOUT_MS = 8000;
-
-// -----------------------------------------------------------------------------
-// HTTP error helper
-// -----------------------------------------------------------------------------
-
-class ApiError extends Error {
-  constructor(status, code, message) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.code = code;
-  }
-}
-
-function sendError(res, error, operation) {
-  if (error instanceof ApiError) {
-    console.warn(`${operation}: ${error.code} - ${error.message}`);
-
-    return res.status(error.status).json({
-      error: error.code,
-      message: error.message,
-    });
-  }
-
-  console.error(`${operation} failed:`, error);
-
-  return res.status(500).json({
-    error: "internal",
-    message: "The server encountered an unexpected error. Please try again.",
-  });
-}
 
 // -----------------------------------------------------------------------------
 // Firebase authentication
@@ -175,57 +140,6 @@ async function requireAdmin(req) {
   }
 
   return decoded;
-}
-
-// -----------------------------------------------------------------------------
-// Text validation
-// -----------------------------------------------------------------------------
-
-function cleanText(
-  value,
-  fieldName,
-  maxLength = MAX_TEXT_LENGTH,
-  required = false
-) {
-  if (value == null) {
-    if (required) {
-      throw new ApiError(
-        400,
-        "invalid-argument",
-        `${fieldName} is required.`
-      );
-    }
-
-    return "";
-  }
-
-  if (typeof value !== "string") {
-    throw new ApiError(
-      400,
-      "invalid-argument",
-      `${fieldName} must be text.`
-    );
-  }
-
-  const text = value.trim();
-
-  if (required && text.length === 0) {
-    throw new ApiError(
-      400,
-      "invalid-argument",
-      `${fieldName} is required.`
-    );
-  }
-
-  if (text.length > maxLength) {
-    throw new ApiError(
-      400,
-      "invalid-argument",
-      `${fieldName} is too long.`
-    );
-  }
-
-  return text;
 }
 
 // -----------------------------------------------------------------------------
@@ -440,75 +354,6 @@ function parseRequestedItems(rawItems) {
 }
 
 // -----------------------------------------------------------------------------
-// Price validation
-// -----------------------------------------------------------------------------
-
-function readPriceCents(menuData, menuId) {
-  // Canonical Firestore field: `price` is a numeric amount in whole PKR.
-  // Convert rupees to paisa for all integer arithmetic and order snapshots.
-  let rawPrice = menuData.price;
-
-  if (rawPrice != null) {
-    if (typeof rawPrice === "string") {
-      rawPrice = Number(
-        rawPrice.replace(/,/g, "").replace(/[^0-9.\-]/g, "")
-      );
-    }
-
-    if (
-      typeof rawPrice !== "number" ||
-      !Number.isFinite(rawPrice) ||
-      rawPrice < 0
-    ) {
-      throw new ApiError(
-        412,
-        "failed-precondition",
-        `Menu item ${menuId} has an invalid PKR price.`
-      );
-    }
-
-    const paisa = Math.round(rawPrice * 100);
-    if (!Number.isSafeInteger(paisa)) {
-      throw new ApiError(
-        412,
-        "failed-precondition",
-        `Menu item ${menuId} has an unsupported price.`
-      );
-    }
-    return paisa;
-  }
-
-  // Legacy fallback: priceCents is interpreted as paisa, not rupees.
-  if (menuData.priceCents != null) {
-    const rawPaisa =
-      typeof menuData.priceCents === "string"
-        ? Number(menuData.priceCents.trim())
-        : menuData.priceCents;
-
-    if (
-      typeof rawPaisa !== "number" ||
-      !Number.isFinite(rawPaisa) ||
-      rawPaisa < 0 ||
-      !Number.isSafeInteger(Math.round(rawPaisa))
-    ) {
-      throw new ApiError(
-        412,
-        "failed-precondition",
-        `Menu item ${menuId} has an invalid priceCents value.`
-      );
-    }
-
-    return Math.round(rawPaisa);
-  }
-
-  throw new ApiError(
-    412,
-    "failed-precondition",
-    `Menu item ${menuId} is missing a valid numeric PKR price.`
-  );
-}
-
-// -----------------------------------------------------------------------------
 // Load and validate menu items
 // Expected Firestore path: menu/{menuItemId}
 // -----------------------------------------------------------------------------
@@ -584,7 +429,7 @@ async function loadValidatedLines(requestedItems, readDocument) {
 // Calculate order totals
 // -----------------------------------------------------------------------------
 
-function calculateTotals(lines) {
+function calculateTotals(lines, pricing) {
   const subtotalCents = lines.reduce(
     (sum, line) => sum + line.lineTotalCents,
     0
@@ -603,12 +448,12 @@ function calculateTotals(lines) {
 
   const deliveryCents =
     subtotalCents === 0 ||
-    subtotalCents >= FREE_DELIVERY_FROM_CENTS
+    subtotalCents >= pricing.freeDeliveryFromCents
       ? 0
-      : DELIVERY_FEE_CENTS;
+      : pricing.deliveryFeeCents;
 
   const taxCents = Math.round(
-    (subtotalCents * TAX_PERCENT) / 100
+    (subtotalCents * pricing.taxPercent) / 100
   );
 
   const totalCents =
@@ -689,18 +534,22 @@ app.post("/quoteOrder", async (req, res) => {
       req.body && req.body.items
     );
 
-    const lines = await db.runTransaction(
+    const { lines, pricing } = await db.runTransaction(
       async (transaction) => {
-        return loadValidatedLines(
-          requestedItems,
-          (ref) => transaction.get(ref)
-        );
+        const readDocument = (ref) => transaction.get(ref);
+
+        return {
+          lines: await loadValidatedLines(requestedItems, readDocument),
+          pricing: await loadPricing(db, readDocument),
+        };
       }
     );
 
     return res.status(200).json({
-      totals: calculateTotals(lines),
+      totals: calculateTotals(lines, pricing),
       etaMinutes: ETA_MINUTES,
+      // Lets the app's own estimate follow the current delivery and tax settings.
+      pricing,
     });
   } catch (error) {
     return sendError(res, error, "quoteOrder");
@@ -900,7 +749,12 @@ app.post("/placeOrder", async (req, res) => {
           (ref) => transaction.get(ref)
         );
 
-        const totals = calculateTotals(lines);
+        const pricing = await loadPricing(
+          db,
+          (ref) => transaction.get(ref)
+        );
+
+        const totals = calculateTotals(lines, pricing);
         const orderId = newOrderRef.id;
 
         // A single global Firestore counter generates sequential customer-facing IDs.
@@ -990,6 +844,9 @@ app.use("/admin", async (req, res, next) => {
 app.get("/admin/me", (req, res) => {
   res.status(200).json({ admin: true });
 });
+
+// Menu, category, order, pricing and audit operations.
+app.use("/admin", createAdminRouter(db));
 
 // -----------------------------------------------------------------------------
 // Unknown endpoint

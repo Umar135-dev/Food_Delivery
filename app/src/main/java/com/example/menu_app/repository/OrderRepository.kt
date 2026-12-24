@@ -11,6 +11,8 @@ import com.example.menu_app.data.OrderTotals
 import com.example.menu_app.data.PlaceOrderResult
 import com.example.menu_app.data.QuoteResult
 import com.example.menu_app.network.ApiClient
+import com.example.menu_app.utils.PriceEstimator
+import com.example.menu_app.utils.PricingRules
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
 import org.json.JSONObject
@@ -36,6 +38,8 @@ class OrderRepository {
 
             onResult(
                 result.mapCatching { data ->
+
+                    updatePricingRules(data["pricing"])
 
                     QuoteResult(
                         totals = parseTotals(data["totals"]),
@@ -320,6 +324,17 @@ class OrderRepository {
         return OrderNotificationResult(
             email = parseChannel("email"),
             sms = parseChannel("sms")
+        )
+    }
+
+    /** Keeps the on-screen estimate in step with the server. Older servers send no pricing. */
+    private fun updatePricingRules(raw: Any?) {
+        val map = raw as? Map<*, *> ?: return
+
+        PriceEstimator.rules = PricingRules(
+            deliveryFeePaisa = (map["deliveryFeeCents"] as? Number)?.toLong() ?: return,
+            freeDeliveryFromPaisa = (map["freeDeliveryFromCents"] as? Number)?.toLong() ?: return,
+            taxPercent = (map["taxPercent"] as? Number)?.toDouble() ?: return
         )
     }
 

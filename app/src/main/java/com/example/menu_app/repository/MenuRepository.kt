@@ -56,7 +56,8 @@ class MenuRepository {
             }
 
             val items = snapshot?.documents.orEmpty()
-                .filter { it.exists() }
+                // Items an administrator archived stay in Firestore for old orders.
+                .filter { it.exists() && it.get("archived") != true }
                 .map { it.toMenuItem() }
                 .filter { it.name.isNotBlank() }
 

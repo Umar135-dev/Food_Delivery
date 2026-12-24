@@ -124,6 +124,9 @@ test("server-only and unknown paths are closed", async () => {
     "users/alice",
     "users/alice/orderRequests/r1",
     "system/orderNumberCounter",
+    "system/menuCategories",
+    "settings/pricing",
+    "adminAudit/record1",
     "anything/else",
   ]) {
     assert.equal(await read(ALICE, path), 403, `read ${path}`);

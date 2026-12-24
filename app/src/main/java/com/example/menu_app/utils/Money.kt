@@ -42,16 +42,25 @@ object Money {
     }
 }
 
+/** Delivery and tax settings. The defaults match the server's defaults in functions/pricing.js. */
+data class PricingRules(
+    val deliveryFeePaisa: Long = 299L,
+    val freeDeliveryFromPaisa: Long = 3000L,
+    val taxPercent: Double = 5.0
+)
+
+/** Shown only until the server's quote arrives. The server decides the amount to pay. */
 object PriceEstimator {
-    private const val DELIVERY_FEE_PAISA = 299L
-    private const val FREE_DELIVERY_OVER_PAISA = 3000L
-    private const val TAX_PERCENT = 5L
+    /** Replaced by the server's current settings after each quote. */
+    @Volatile
+    var rules = PricingRules()
 
     fun estimate(items: List<CartItem>): OrderTotals {
+        val rules = rules
         val subtotal = items.filter { it.available }.sumOf { it.lineTotalCents }
         val delivery =
-            if (subtotal == 0L || subtotal >= FREE_DELIVERY_OVER_PAISA) 0L else DELIVERY_FEE_PAISA
-        val tax = Math.round(subtotal * TAX_PERCENT / 100.0)
+            if (subtotal == 0L || subtotal >= rules.freeDeliveryFromPaisa) 0L else rules.deliveryFeePaisa
+        val tax = Math.round(subtotal * rules.taxPercent / 100.0)
         return OrderTotals(subtotal, delivery, tax, subtotal + delivery + tax)
     }
 }

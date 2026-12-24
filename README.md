@@ -83,6 +83,26 @@ node scripts/setAdmin.js --project PROJECT_ID --uid USER_UID --grant --confirm  
 
 Use `--revoke` to remove the role. This also signs the user out.
 
+### Administrator API
+
+Every path needs `Authorization: Bearer <Firebase ID token>` from an administrator. Every change is recorded in `adminAudit` in the same transaction.
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /admin/me` | Check that the account is an administrator |
+| `GET /admin/menu`, `GET /admin/menu/:id` | Read menu items, including archived ones |
+| `POST /admin/menu` | Add an item: `name`, `price` (rupees) and `category` required; `subtitle`, `description`, `imageUrl` (https), `available`, `maxQuantity` optional |
+| `PATCH /admin/menu/:id` | Change any of those fields, including availability |
+| `DELETE /admin/menu/:id`, `POST /admin/menu/:id/restore` | Archive or restore an item |
+| `GET /admin/categories`, `POST /admin/categories` | List or create categories |
+| `PATCH /admin/categories/:name`, `DELETE /admin/categories/:name` | Rename, activate or deactivate; delete when empty |
+| `GET /admin/orders?status=&limit=&after=` | Orders of all customers, newest first |
+| `GET /admin/orders/:uid/:orderId`, `PATCH /admin/orders/:uid/:orderId` | Read an order or change its `status` |
+| `GET /admin/pricing`, `PATCH /admin/pricing` | `deliveryFee`, `freeDeliveryFrom` (rupees) and `taxPercent` |
+| `GET /admin/audit?limit=&after=` | Recent administrator changes |
+
+The order list needs the Firestore indexes in `firestore.indexes.json`. They are not deployed automatically.
+
 ### Tests
 
 `npm test` in `functions/` runs the API and Firestore rules tests on local emulators. It never uses the live project.
