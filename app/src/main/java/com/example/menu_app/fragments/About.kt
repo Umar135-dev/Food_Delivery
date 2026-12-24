@@ -5,14 +5,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.example.menu_app.R
+import com.example.menu_app.utils.showLogoutDialog
 import com.example.menu_app.activities.AuthActivity
 import com.example.menu_app.activities.OrderHistoryActivity
 import com.example.menu_app.auth.UserManager
 import com.example.menu_app.databinding.FragmentAboutBinding
-import com.google.android.material.button.MaterialButton
 
 class About : Fragment() {
 
@@ -56,7 +55,7 @@ class About : Fragment() {
 
         // Logout confirmation.
         binding.btnLogout.setOnClickListener {
-            showLogoutDialog()
+            confirmLogout()
         }
 
         // Set legal information.
@@ -101,36 +100,9 @@ class About : Fragment() {
     // Logout confirmation dialog
     // ------------------------------------------------------------
 
-    private fun showLogoutDialog() {
+    private fun confirmLogout() {
 
-        val dialogView = LayoutInflater.from(requireContext())
-            .inflate(R.layout.dialog_logout, null)
-
-        val dialog = AlertDialog.Builder(requireContext())
-            .setView(dialogView)
-            .create()
-
-        dialog.window?.setBackgroundDrawableResource(
-            android.R.color.transparent
-        )
-
-        val btnCancel = dialogView.findViewById<MaterialButton>(
-            R.id.btnCancelLogout
-        )
-
-        val btnConfirm = dialogView.findViewById<MaterialButton>(
-            R.id.btnConfirmLogout
-        )
-
-        // Cancel logout.
-        btnCancel.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        // Confirm logout.
-        btnConfirm.setOnClickListener {
-
-            dialog.dismiss()
+        requireContext().showLogoutDialog {
 
             UserManager.logout()
 
@@ -145,17 +117,6 @@ class About : Fragment() {
 
             startActivity(intent)
         }
-
-        dialog.show()
-
-        dialog.window?.setBackgroundDrawableResource(
-            android.R.color.transparent
-        )
-
-        dialog.window?.setLayout(
-            (resources.displayMetrics.widthPixels * 0.90).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
     }
 
     // ------------------------------------------------------------

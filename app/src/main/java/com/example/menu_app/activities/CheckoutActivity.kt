@@ -20,9 +20,8 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -33,6 +32,7 @@ import com.example.menu_app.data.CartManager
 import com.example.menu_app.repository.AddressRepository
 import com.example.menu_app.repository.OrderRepository
 import com.example.menu_app.utils.Money
+import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.example.menu_app.utils.PriceEstimator
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
@@ -85,7 +85,7 @@ class CheckoutActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableBrandEdgeToEdge()
         setContentView(R.layout.activity_checkout)
         applyInsetsWithKeyboard()
         CartManager.init(applicationContext)
@@ -459,7 +459,7 @@ class CheckoutActivity : AppCompatActivity() {
             append("\n\nYour order is saved even if an email or SMS could not be sent.")
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Order placed successfully")
             .setMessage(message)
             .setCancelable(false)

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F7F5"
+    android:background="@color/surface_page_alt"
     android:fillViewport="true"
     android:overScrollMode="never">
 
@@ -10,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="@dimen/space_xl">
 
         <!-- Back Button -->
         <LinearLayout
@@ -19,8 +21,8 @@
             android:layout_height="52dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="20dp"
+            android:paddingStart="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_xl"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:focusable="true"
@@ -31,18 +33,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="←"
-                android:textColor="#1C1815"
-                android:textSize="30sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Display" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="@dimen/space_md"
                 android:text="Back"
-                android:textColor="#1C1815"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Section" />
 
         </LinearLayout>
 
@@ -50,44 +48,43 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="@dimen/space_lg"
             android:text="My Profile"
-            android:textColor="#1C1815"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.MenuApp.Display" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="@dimen/space_sm"
             android:text="Manage your personal information and account details."
-            android:textColor="#777777"
-            android:textSize="14sp" />
+            android:textAppearance="@style/TextAppearance.MenuApp.Body"
+            android:textColor="@color/text_secondary" />
 
         <!-- Profile Header Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/space_xl"
             android:background="@drawable/bg_profile_card"
             android:elevation="2dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="18dp">
+            android:padding="@dimen/space_lg">
 
             <ImageView
                 android:layout_width="76dp"
                 android:layout_height="76dp"
                 android:background="@drawable/profile_icon_bg"
                 android:contentDescription="Profile icon"
-                android:padding="17dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_profile" />
+                android:padding="@dimen/space_lg"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_profile"
+                app:tint="@color/on_gold" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="@dimen/space_lg"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -96,32 +93,29 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Your Name"
-                    android:textColor="#1C1815"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.MenuApp.Title" />
 
                 <TextView
                     android:id="@+id/tvProfileEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="@dimen/space_sm"
                     android:text="your@email.com"
-                    android:textColor="#777777"
-                    android:textSize="13sp" />
+                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                    android:textColor="@color/text_secondary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="9dp"
-                    android:background="#FFF5D6"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="5dp"
-                    android:paddingBottom="5dp"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:background="@drawable/bg_chip_status"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:paddingTop="@dimen/space_xs"
+                    android:paddingBottom="@dimen/space_xs"
                     android:text="MENU_APP MEMBER"
-                    android:textColor="#956800"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.MenuApp.Overline"
+                    android:textColor="@color/text_accent" />
 
             </LinearLayout>
 
@@ -131,13 +125,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="@dimen/space_xl"
+            android:layout_marginBottom="@dimen/space_md"
             android:text="PERSONAL INFORMATION"
-            android:textColor="#777777"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.06" />
+            android:textAppearance="@style/TextAppearance.MenuApp.Overline" />
 
         <!-- Personal Information Card -->
         <LinearLayout
@@ -146,75 +137,69 @@
             android:background="@drawable/bg_profile_card"
             android:elevation="2dp"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="@dimen/space_lg">
 
             <!-- Full Name -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Full Name"
-                android:textColor="#888888"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvNameValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="@dimen/space_xs"
                 android:text="Not added"
-                android:textColor="#1C1815"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="#EEEEEA" />
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_lg"
+                android:background="@color/outline_soft" />
 
             <!-- Email -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Email Address"
-                android:textColor="#888888"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvEmailValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="@dimen/space_xs"
                 android:text="Not available"
-                android:textColor="#1C1815"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="#EEEEEA" />
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_lg"
+                android:background="@color/outline_soft" />
 
             <!-- Phone -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Phone Number"
-                android:textColor="#888888"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvPhoneValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="@dimen/space_xs"
                 android:text="Not added"
-                android:textColor="#1C1815"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
 
         </LinearLayout>
 
@@ -222,13 +207,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="@dimen/space_xl"
+            android:layout_marginBottom="@dimen/space_md"
             android:text="ACCOUNT SECURITY"
-            android:textColor="#777777"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.06" />
+            android:textAppearance="@style/TextAppearance.MenuApp.Overline" />
 
         <!-- Account Security Card -->
         <LinearLayout
@@ -237,39 +219,36 @@
             android:background="@drawable/bg_profile_card"
             android:elevation="2dp"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="@dimen/space_lg">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Email Verification"
-                android:textColor="#1C1815"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
 
             <TextView
                 android:id="@+id/tvVerificationStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:background="#FFF5D6"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
+                android:layout_marginTop="@dimen/space_sm"
+                android:background="@drawable/bg_chip_status"
+                android:paddingStart="@dimen/space_md"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm"
                 android:text="Not verified"
-                android:textColor="#956800"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
+                android:textColor="@color/text_accent" />
 
             <TextView
                 android:id="@+id/tvVerificationDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="@dimen/space_md"
                 android:text="Your email verification status will appear here."
-                android:textColor="#777777"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
 
         </LinearLayout>
 
@@ -277,13 +256,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="@dimen/space_xl"
+            android:layout_marginBottom="@dimen/space_md"
             android:text="ACCOUNT DETAILS"
-            android:textColor="#777777"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.06" />
+            android:textAppearance="@style/TextAppearance.MenuApp.Overline" />
 
         <!-- Account Details Card -->
         <LinearLayout
@@ -292,50 +268,46 @@
             android:background="@drawable/bg_profile_card"
             android:elevation="2dp"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="@dimen/space_lg">
 
             <!-- Sign-in Method -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Sign-in Method"
-                android:textColor="#888888"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvProviderValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="@dimen/space_xs"
                 android:text="Not available"
-                android:textColor="#1C1815"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="#EEEEEA" />
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_lg"
+                android:background="@color/outline_soft" />
 
             <!-- Member Since -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Member Since"
-                android:textColor="#888888"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvMemberSinceValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="@dimen/space_xs"
                 android:text="Not available"
-                android:textColor="#1C1815"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
 
         </LinearLayout>
 
@@ -343,13 +315,12 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:layout_marginBottom="20dp"
+            android:layout_marginTop="@dimen/space_xl"
+            android:layout_marginBottom="@dimen/space_xl"
             android:gravity="center"
             android:text="Keep your account information up to date for a smoother ordering experience."
-            android:textColor="#888888"
-            android:textSize="12sp"
-            android:lineSpacingExtra="3dp" />
+            android:lineSpacingExtra="3dp"
+            android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
 
     </LinearLayout>
 

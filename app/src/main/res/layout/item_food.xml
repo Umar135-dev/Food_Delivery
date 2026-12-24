@@ -1,142 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.MenuApp.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp"
-    app:cardBackgroundColor="@android:color/white"> <!-- Ensures the text card stands out clearly over the emerald background -->
+    android:layout_marginVertical="6dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:padding="@dimen/space_md">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imageViewFood"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
+            android:layout_width="@dimen/thumbnail_size"
+            android:layout_height="@dimen/thumbnail_size"
+            android:importantForAccessibility="no"
             android:scaleType="centerCrop"
-            android:src="@drawable/crispy_beef_burger" />
+            android:src="@drawable/crispy_beef_burger"
+            app:shapeAppearance="@style/ShapeAppearance.MenuApp.Thumbnail" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
             android:layout_weight="1"
-            android:layout_marginStart="16dp"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/textViewFoodName"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Food Name"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="@android:color/black"/>
+                android:textAppearance="@style/TextAppearance.MenuApp.Section" />
 
+            <!-- The full description is in the detail sheet -->
             <TextView
                 android:id="@+id/textViewFoodDesc"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="@dimen/space_xs"
+                android:ellipsize="end"
+                android:maxLines="3"
                 android:text="Short description of the dish goes right here."
-                android:textSize="14sp"
-                android:textColor="@android:color/darker_gray"
-                android:maxLines="2" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
 
-            <!-- Nested horizontal container holding Price and Buttons side-by-side -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_marginTop="@dimen/space_sm"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/textViewFoodPrice"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
                     android:layout_weight="1"
                     android:text="Rs"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/gold"/>
+                    android:textAppearance="@style/TextAppearance.MenuApp.Price" />
 
-                <!-- Container tracking button state transitions dynamically -->
+                <!-- Shows either the Add button or the quantity counter -->
                 <FrameLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp">
+                    android:layout_height="wrap_content">
 
-                    <!-- State A: Default Add Button -->
                     <Button
                         android:id="@+id/btnAddToCart"
+                        style="@style/Widget.MenuApp.Button.Compact"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:text="Add"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:textColor="@android:color/white"
-                        app:backgroundTint="@color/gold"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:cornerRadius="19dp"
-                        android:visibility="visible"/>
+                        android:layout_height="wrap_content"
+                        android:text="@string/menu_add" />
 
-                    <!-- State B: Dynamic Counter Block (Minus [-], Quantity, Plus [+]) -->
                     <LinearLayout
                         android:id="@+id/layoutQuantityCounter"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:orientation="horizontal"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_stepper_group"
                         android:gravity="center_vertical"
-                        android:background="@android:drawable/toast_frame"
-                        android:backgroundTint="#F2F2F7"
-                        android:paddingStart="4dp"
-                        android:paddingEnd="4dp"
+                        android:orientation="horizontal"
                         android:visibility="gone">
 
                         <Button
                             android:id="@+id/btnMinus"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:text="-"
-                            android:textSize="16sp"
-                            android:textColor="@android:color/black"
-                            android:padding="0dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"/>
+                            style="@style/Widget.MenuApp.Button.Stepper"
+                            android:layout_width="@dimen/touch_target"
+                            android:layout_height="@dimen/touch_target"
+                            android:contentDescription="@string/action_decrease_quantity"
+                            android:text="−" />
 
                         <TextView
                             android:id="@+id/textViewQuantity"
-                            android:layout_width="28dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center"
+                            android:minWidth="@dimen/icon_md"
                             android:text="1"
-                            android:textSize="14sp"
-                            android:textStyle="bold"
-                            android:textColor="@android:color/black"/>
+                            android:textAppearance="@style/TextAppearance.MenuApp.Label" />
 
                         <Button
                             android:id="@+id/btnPlus"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:text="+"
-                            android:textSize="16sp"
-                            android:textColor="@android:color/black"
-                            android:padding="0dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"/>
+                            style="@style/Widget.MenuApp.Button.Stepper"
+                            android:layout_width="@dimen/touch_target"
+                            android:layout_height="@dimen/touch_target"
+                            android:contentDescription="@string/action_increase_quantity"
+                            android:text="+" />
                     </LinearLayout>
                 </FrameLayout>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

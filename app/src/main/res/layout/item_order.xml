@@ -1,21 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    style="@style/Widget.MenuApp.Card" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="4dp"
-    android:layout_marginTop="6dp"
-    android:layout_marginEnd="4dp"
-    android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@color/card_white"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="4dp">
+    android:layout_marginStart="@dimen/space_xs"
+    android:layout_marginTop="@dimen/space_sm"
+    android:layout_marginEnd="@dimen/space_xs"
+    android:layout_marginBottom="@dimen/space_md">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/space_lg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -29,48 +27,38 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="#ORD-000000"
-                android:textColor="@color/drink_brown"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
 
             <TextView
+                style="@style/Widget.MenuApp.StatusLabel"
                 android:id="@+id/tvOrderStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_chip_status"
-                android:paddingStart="12dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="4dp"
-                android:text="Delivered"
-                android:textColor="@color/drink_brown"
-                android:textSize="12sp" />
+                android:text="Delivered" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tvOrderDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="@dimen/space_xs"
             android:text="26 Oct 2026, 2:10 PM"
-            android:textColor="@color/drink_brown"
-            android:textSize="12sp" />
+            android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
 
         <TextView
             android:id="@+id/tvOrderItems"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="@dimen/space_md"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="3"
             android:text="2 x Beef Burger, 1 x Fries"
-            android:textColor="@color/drink_brown"
-            android:textSize="14sp" />
+            android:textAppearance="@style/TextAppearance.MenuApp.Body" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/space_md"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -80,33 +68,22 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Rs"
-                android:textColor="@color/drink_brown"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Price" />
 
             <Button
+                style="@style/Widget.MenuApp.Button.Outlined.Compact"
                 android:id="@+id/btnViewOrder"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_btn_outline"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:text="View"
-                android:textAllCaps="false"
-                android:textColor="@color/drink_brown" />
+                android:layout_height="wrap_content"
+                android:text="View" />
 
             <Button
+                style="@style/Widget.MenuApp.Button.Compact"
                 android:id="@+id/btnReorder"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_btn_primary"
-                android:backgroundTint="@color/gold"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:text="Reorder"
-                android:textAllCaps="false"
-                android:textColor="@color/on_gold" />
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:text="Reorder" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

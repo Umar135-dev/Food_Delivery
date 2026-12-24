@@ -10,16 +10,17 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import com.bumptech.glide.Glide
 import com.example.menu_app.R
 import com.example.menu_app.data.CartManager
 import com.example.menu_app.data.MenuItem
 import com.example.menu_app.repository.MenuRepository
 import com.example.menu_app.utils.Money
+import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.google.android.material.textfield.TextInputEditText
 import java.util.Locale
 
@@ -50,7 +51,7 @@ class FoodDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableBrandEdgeToEdge()
         setContentView(R.layout.activity_food_detail)
         applyDetailInsets()
         CartManager.init(applicationContext)
@@ -107,6 +108,9 @@ class FoodDetailActivity : AppCompatActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val bar = findViewById<View>(R.id.buttonBar)
             bar.setPadding(bar.paddingLeft, bar.paddingTop, bar.paddingRight, baseBottom + bars.bottom)
+            findViewById<View>(R.id.btnBack).updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = baseMargin + bars.top
+            }
             insets
         }
     }

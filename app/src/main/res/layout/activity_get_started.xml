@@ -9,53 +9,51 @@
     tools:context=".activities.GetStartedActivity">
 
     <!-- Hero: your logo -->
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/imgHero"
         android:layout_width="220dp"
         android:layout_height="220dp"
         android:layout_gravity="center"
         android:layout_marginBottom="140dp"
         android:contentDescription="App logo"
-        android:scaleType="fitCenter"
-        android:src="@drawable/bike" />
+        android:scaleType="centerCrop"
+        android:src="@drawable/bike"
+        app:shapeAppearance="@style/ShapeAppearance.MenuApp.Round" />
 
     <!-- Bottom area: fades into white -->
     <LinearLayout
+        android:id="@+id/bottomArea"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="@drawable/get_started_fade"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingHorizontal="24dp"
+        android:paddingHorizontal="@dimen/space_xl"
         android:paddingTop="90dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="@dimen/space_xl">
 
         <com.google.android.material.button.MaterialButton
+            style="@style/Widget.MenuApp.Button"
             android:id="@+id/btnGetStarted"
             android:layout_width="wrap_content"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:minWidth="220dp"
-            android:backgroundTint="#F9C20A"
-            android:text="Get Started"
-            android:textAllCaps="false"
-            android:textColor="#1A1A1A"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            app:cornerRadius="100dp" />
+            android:text="Get Started" />
 
 
         <!-- Google (opens the login screen, where sign-in is handled) -->
 
         <TextView
             android:id="@+id/tvSignUp"
+                android:gravity="center"
+            android:minHeight="@dimen/touch_target"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:padding="8dp"
+            android:layout_marginTop="@dimen/space_lg"
+            android:padding="@dimen/space_sm"
             android:text="Don't have an account? Sign Up"
-            android:textColor="#555555"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
+            android:textColor="@color/text_secondary" />
     </LinearLayout>
 </FrameLayout>

@@ -7,10 +7,10 @@
 
     <!-- Identical fixed-light system splash for Night mode. -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/drink_cream</item>
+        <item name="windowSplashScreenBackground">@color/surface_page</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/bike</item>
         <item name="postSplashScreenTheme">@style/Theme.Menu_App</item>
-        <item name="android:windowBackground">@color/drink_cream</item>
+        <item name="android:windowBackground">@color/surface_page</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>

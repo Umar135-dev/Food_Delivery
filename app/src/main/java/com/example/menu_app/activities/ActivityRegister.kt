@@ -5,17 +5,13 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.example.menu_app.R
+import com.example.menu_app.utils.applySystemBarInsets
+import com.example.menu_app.utils.enableBrandEdgeToEdge
+import com.example.menu_app.utils.footerWithAction
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
-import android.graphics.Color
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 
 class ActivityRegister : AppCompatActivity() {
 
@@ -25,17 +21,13 @@ class ActivityRegister : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableBrandEdgeToEdge()
         setContentView(R.layout.activity_register)
 
 
         auth = FirebaseAuth.getInstance()
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+        applySystemBarInsets(bottomId = R.id.linearLayout)
 
         val nameInput = findViewById<EditText>(R.id.nameTxt)
         val emailInput = findViewById<EditText>(R.id.emailTxt)
@@ -44,32 +36,7 @@ class ActivityRegister : AppCompatActivity() {
         val buttonInput = findViewById<Button>(R.id.signupTxt)
         val loginLink = findViewById<TextView>(R.id.loginLinkTxt)
         // Style the login footer to match the Login screen.
-        val footerText = "Already have an account? Log in"
-        val spannable = SpannableString(footerText)
-
-        val loginStart = footerText.indexOf("Log in")
-        val loginEnd = loginStart + "Log in".length
-
-// Dark grey for the complete footer.
-        spannable.setSpan(
-            ForegroundColorSpan(Color.parseColor("#555555")),
-            0,
-            footerText.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-
-// Gold-brown for Log in.
-        spannable.setSpan(
-            ForegroundColorSpan(Color.parseColor("#A66F00")),
-            loginStart,
-            loginEnd,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-
-        loginLink.setText(
-            spannable,
-            TextView.BufferType.SPANNABLE
-        )
+        loginLink.text = footerWithAction("Already have an account? Log in", "Log in")
 
 
         loginLink.setOnClickListener {

@@ -3,12 +3,12 @@ package com.example.menu_app.activities
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.example.menu_app.R
@@ -18,6 +18,8 @@ import com.example.menu_app.databinding.ActivityMainBinding
 import com.example.menu_app.fragments.About
 import com.example.menu_app.fragments.FoodFragment
 import com.example.menu_app.fragments.Drinks
+import com.example.menu_app.utils.enableBrandEdgeToEdge
+import com.example.menu_app.utils.showLogoutDialog
 
 class MainActivity : AppCompatActivity() {
 
@@ -31,12 +33,14 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         CartManager.init(applicationContext)
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableBrandEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         // Bottom padding the layout reserves for the floating nav (read from activity_main.xml)
         val navReservedPadding = binding.fragmentContainer.paddingBottom
+        val navMargin =
+            (binding.bottomNavigation.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
         val keyboardPadding = (16 * resources.displayMetrics.density).toInt()
 
         // Apply system bars AND the keyboard (IME) so the list can scroll to its last item
@@ -45,13 +49,17 @@ class MainActivity : AppCompatActivity() {
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             val keyboardOpen = insets.isVisible(WindowInsetsCompat.Type.ime())
 
-            // Lift the whole screen above the keyboard
-            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            // Lift the whole screen above the keyboard. Otherwise the page continues behind the
+            // system navigation bar and only the floating nav moves up.
+            v.setPadding(bars.left, bars.top, bars.right, if (keyboardOpen) ime.bottom else 0)
+            binding.bottomNavigation.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = navMargin + bars.bottom
+            }
 
             // Hide the floating nav while typing and give its reserved space back
             binding.bottomNavigation.visibility = if (keyboardOpen) View.GONE else View.VISIBLE
             binding.fragmentContainer.updatePadding(
-                bottom = if (keyboardOpen) keyboardPadding else navReservedPadding
+                bottom = if (keyboardOpen) keyboardPadding else navReservedPadding + bars.bottom
             )
             insets
         }
@@ -111,18 +119,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmLogout() {
-        AlertDialog.Builder(this)
-            .setTitle("Log Out")
-            .setMessage("Are you sure you want to log out?")
-            .setPositiveButton("Log Out") { _, _ ->
-                UserManager.logout()
-                val intent = Intent(this, AuthActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                startActivity(intent)
-                finish()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        showLogoutDialog {
+            UserManager.logout()
+            val intent = Intent(this, AuthActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish()
+        }
     }
 
     // Updates the count on the top cart button and the bottom nav badge

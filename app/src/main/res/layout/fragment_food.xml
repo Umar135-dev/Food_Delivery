@@ -17,23 +17,19 @@
 
         <!-- Search pill -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.MenuApp.Card"
             android:id="@+id/searchCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="52dp"
-            app:cardBackgroundColor="#F5F5F5"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeColor="#E0E0E0"
-            app:strokeWidth="1dp">
+            android:minHeight="52dp">
 
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/searchView"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:background="@android:color/transparent"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
+                android:paddingStart="@dimen/space_xs"
+                android:paddingEnd="@dimen/space_xs"
                 app:closeIcon="@android:drawable/ic_menu_close_clear_cancel"
                 app:iconifiedByDefault="false"
                 app:queryBackground="@android:color/transparent"
@@ -44,20 +40,18 @@
 
         <!-- Promo banner -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.MenuApp.Card.Highlight"
             android:id="@+id/promoCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/dark_header"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="4dp">
+            android:layout_marginTop="@dimen/space_lg">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="18dp">
+                android:padding="@dimen/space_lg">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -69,28 +63,24 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.15"
                         android:text="FREE DELIVERY"
-                        android:textColor="@color/gold"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:textAppearance="@style/TextAppearance.MenuApp.Section"
+                        android:textColor="@color/text_accent" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="@dimen/space_xs"
                         android:text="On orders above 2000"
-                        android:textColor="@android:color/white"
-                        android:textSize="24sp"
-                        android:textStyle="bold" />
+                        android:textAppearance="@style/TextAppearance.MenuApp.Title" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Hot, fresh and at your door fast"
-                        android:textColor="#B3FFFFFF"
-                        android:textSize="16sp" />
+                        android:textAppearance="@style/TextAppearance.MenuApp.BodyLarge"
+                        android:textColor="@color/text_secondary" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -100,7 +90,7 @@
             android:id="@+id/titleRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="@dimen/space_lg"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -112,11 +102,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="@dimen/space_md"
                 android:text="Popular Items"
-                android:textColor="@color/dark_header"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Section" />
         </LinearLayout>
 
         <!-- Category chips: HorizontalScrollView has exactly one direct child (ChipGroup). -->
@@ -124,8 +112,8 @@
             android:id="@+id/categoryScrollView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_sm"
             android:fillViewport="false"
             android:overScrollMode="never"
             android:scrollbars="none">
@@ -140,18 +128,12 @@
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
+                    style="@style/Widget.MenuApp.Chip"
                     android:id="@+id/chipAll"
-                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="All"
-                    android:textColor="@color/chip_text_color"
-                    app:checkedIconVisible="false"
-                    app:chipBackgroundColor="@color/chip_color_bg"
-                    app:chipCornerRadius="20dp"
-                    app:chipStrokeColor="@color/chip_stroke_color"
-                    app:chipStrokeWidth="1dp" />
+                    android:text="All" />
 
                 <!-- One chip per Firestore category is added in FoodFragment. -->
             </com.google.android.material.chip.ChipGroup>
@@ -185,7 +167,7 @@
             android:clipToPadding="false"
             android:nestedScrollingEnabled="false"
             android:overScrollMode="never"
-            android:paddingBottom="16dp"
+            android:paddingBottom="@dimen/space_lg"
             android:scrollbars="none"
             android:visibility="gone" />
 
@@ -206,25 +188,24 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:text="@string/menu_no_matches_title"
-                android:textColor="@color/dark_header"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Title" />
 
             <TextView
                 android:id="@+id/tvEmptyMessage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="@dimen/space_xs"
                 android:gravity="center"
                 android:text="@string/menu_no_matches_message"
-                android:textColor="@android:color/darker_gray"
-                android:textSize="14sp" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
 
             <com.google.android.material.button.MaterialButton
+                style="@style/Widget.MenuApp.Button"
                 android:id="@+id/btnRetryMenu"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/menu_retry"
                 android:visibility="gone" />
         </LinearLayout>

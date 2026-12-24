@@ -25,7 +25,7 @@
             android:gravity="center"
             android:letterSpacing="-0.02"
             android:text="@string/drinks"
-            android:textColor="@color/gold"
+            android:textColor="@color/text_accent"
             android:textSize="34sp"
             android:textStyle="bold" />
 
@@ -116,7 +116,7 @@
                         android:paddingEnd="20dp"
                         android:text="Add to cart"
                         android:textAllCaps="false"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/button_primary_text"
                         android:textSize="13sp" />
 
 
@@ -253,7 +253,7 @@
                         android:paddingEnd="20dp"
                         android:text="Add to cart"
                         android:textAllCaps="false"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/button_primary_text"
                         android:textSize="13sp" />
 
                     <LinearLayout
@@ -390,7 +390,7 @@
                         android:paddingEnd="20dp"
                         android:text="Add to cart"
                         android:textAllCaps="false"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/button_primary_text"
                         android:textSize="13sp" />
 
                     <LinearLayout

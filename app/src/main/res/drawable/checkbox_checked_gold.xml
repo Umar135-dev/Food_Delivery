@@ -6,10 +6,10 @@
     android:viewportHeight="24">
     <!-- gold rounded box -->
     <path
-        android:fillColor="#FFC107"
+        android:fillColor="@color/gold"
         android:pathData="M5,3h14a2,2 0 0 1 2,2v14a2,2 0 0 1 -2,2H5a2,2 0 0 1 -2,-2V5a2,2 0 0 1 2,-2z" />
     <!-- black tick -->
     <path
-        android:fillColor="#000000"
+        android:fillColor="@color/on_gold"
         android:pathData="M10,17l-5,-5 1.41,-1.41L10,14.17l7.59,-7.59L19,8l-9,9z" />
 </vector>

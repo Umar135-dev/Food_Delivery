@@ -38,6 +38,11 @@
     <string name="nav_profile">Profile</string>
     <string name="nav_badge_overflow">9+</string>
 
+    <!-- Shared actions -->
+    <string name="action_back">Back</string>
+    <string name="action_decrease_quantity">Decrease quantity</string>
+    <string name="action_increase_quantity">Increase quantity</string>
+
     <string name="menu_add">Add</string>
     <string name="menu_unavailable">Unavailable</string>
     <string name="menu_no_matches_title">No matches found</string>

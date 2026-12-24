@@ -1,12 +1,14 @@
 package com.example.menu_app.activities
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.example.menu_app.R
 import com.example.menu_app.data.Backend
+import com.example.menu_app.utils.applySystemBarInsets
+import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.google.firebase.auth.FirebaseUser
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -17,7 +19,9 @@ class ProfileActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        enableBrandEdgeToEdge()
         setContentView(R.layout.activity_profile)
+        applySystemBarInsets()
 
         // Use the same configured Firebase Auth instance as the rest of the app.
         val user = Backend.auth().currentUser
@@ -100,7 +104,7 @@ class ProfileActivity : AppCompatActivity() {
             user == null -> {
                 tvVerificationStatus.text = "Not signed in"
                 tvVerificationStatus.setTextColor(
-                    Color.parseColor("#777777")
+                    ContextCompat.getColor(this, R.color.text_secondary)
                 )
                 tvVerificationDescription.text =
                     "Sign in to view your account verification status."
@@ -109,7 +113,7 @@ class ProfileActivity : AppCompatActivity() {
             user.isEmailVerified -> {
                 tvVerificationStatus.text = "Verified"
                 tvVerificationStatus.setTextColor(
-                    Color.parseColor("#238636")
+                    ContextCompat.getColor(this, R.color.status_success)
                 )
                 tvVerificationDescription.text =
                     "Your email address has been successfully verified."
@@ -118,7 +122,7 @@ class ProfileActivity : AppCompatActivity() {
             else -> {
                 tvVerificationStatus.text = "Not verified"
                 tvVerificationStatus.setTextColor(
-                    Color.parseColor("#A66F00")
+                    ContextCompat.getColor(this, R.color.status_warning)
                 )
                 tvVerificationDescription.text =
                     "Please verify your email address to help secure your account."

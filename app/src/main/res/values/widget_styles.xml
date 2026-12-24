@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shapes -->
+    <style name="ShapeAppearance.MenuApp.Thumbnail" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_sm</item>
+    </style>
+    <style name="ShapeAppearance.MenuApp.Round" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+    <style name="ShapeAppearance.MenuApp.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/radius_lg</item>
+        <item name="cornerSizeTopRight">@dimen/radius_lg</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+    <style name="ShapeAppearance.MenuApp.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_lg</item>
+    </style>
+
+    <!-- Buttons. Give them wrap_content height: minHeight sets the size and large fonts can grow it. -->
+    <style name="Widget.MenuApp.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.Button</item>
+        <item name="android:textColor">@color/button_primary_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="backgroundTint">@color/button_primary_bg</item>
+        <item name="cornerRadius">@dimen/radius_lg</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="Widget.MenuApp.Button.Compact">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:paddingLeft">@dimen/space_lg</item>
+        <item name="android:paddingRight">@dimen/space_lg</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+    <style name="Widget.MenuApp.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.Button</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">@dimen/radius_lg</item>
+        <item name="strokeColor">@color/gold</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="iconTint">@color/text_primary</item>
+    </style>
+    <style name="Widget.MenuApp.Button.Outlined.Compact">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingLeft">@dimen/space_lg</item>
+        <item name="android:paddingRight">@dimen/space_lg</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+    <style name="Widget.MenuApp.Button.Danger" parent="Widget.MenuApp.Button.Outlined">
+        <item name="android:textColor">@color/status_error</item>
+        <item name="strokeColor">@color/status_error</item>
+        <item name="strokeWidth">@dimen/stroke_thin</item>
+    </style>
+    <style name="Widget.MenuApp.Button.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.BodyStrong</item>
+        <item name="android:textColor">@color/text_accent</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <!-- Plus and minus in the menu list -->
+    <style name="Widget.MenuApp.Button.Stepper" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.Section</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 48dp image buttons -->
+    <style name="Widget.MenuApp.IconButton" parent="Widget.AppCompat.ImageButton">
+        <item name="android:layout_width">@dimen/touch_target</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+        <item name="android:padding">@dimen/space_md</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+    <style name="Widget.MenuApp.IconButton.Back">
+        <item name="android:background">@drawable/bg_btn_back</item>
+        <item name="android:contentDescription">@string/action_back</item>
+        <item name="android:src">@drawable/ic_back</item>
+    </style>
+    <!-- The visible circle is 32dp, the touch area is 48dp -->
+    <style name="Widget.MenuApp.IconButton.Minus">
+        <item name="android:background">@drawable/bg_stepper_minus</item>
+        <item name="android:src">@drawable/ic_remove</item>
+    </style>
+    <style name="Widget.MenuApp.IconButton.Plus">
+        <item name="android:background">@drawable/bg_stepper_plus</item>
+        <item name="android:src">@drawable/ic_add</item>
+    </style>
+
+    <!-- Cards -->
+    <style name="Widget.MenuApp.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/surface_card</item>
+        <item name="cardCornerRadius">@dimen/radius_md</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/outline_soft</item>
+        <item name="strokeWidth">@dimen/stroke_thin</item>
+    </style>
+    <style name="Widget.MenuApp.Card.Highlight">
+        <item name="cardBackgroundColor">@color/surface_highlight</item>
+        <item name="strokeColor">@color/outline_gold</item>
+    </style>
+
+    <!-- Chips and small labels -->
+    <style name="Widget.MenuApp.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textColor">@color/chip_text_color</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipBackgroundColor">@color/chip_color_bg</item>
+        <item name="chipCornerRadius">@dimen/radius_md</item>
+        <item name="chipStrokeColor">@color/chip_stroke_color</item>
+        <item name="chipStrokeWidth">@dimen/stroke_thin</item>
+    </style>
+    <style name="Widget.MenuApp.Chip.Info" parent="Widget.Material3.Chip.Assist">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:checkable">false</item>
+        <item name="android:clickable">false</item>
+        <item name="chipBackgroundColor">@color/surface_highlight</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipCornerRadius">@dimen/radius_md</item>
+    </style>
+    <style name="Widget.MenuApp.StatusLabel" parent="android:Widget.TextView">
+        <item name="android:background">@drawable/bg_chip_status</item>
+        <item name="android:paddingStart">@dimen/space_md</item>
+        <item name="android:paddingEnd">@dimen/space_md</item>
+        <item name="android:paddingTop">@dimen/space_xs</item>
+        <item name="android:paddingBottom">@dimen/space_xs</item>
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.Overline</item>
+        <item name="android:textColor">@color/text_accent</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Loading, and toolbars for screens that use one -->
+    <style name="Widget.MenuApp.Progress" parent="Widget.AppCompat.ProgressBar">
+        <item name="android:indeterminateTint">@color/gold</item>
+    </style>
+    <style name="Widget.MenuApp.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/surface_page</item>
+        <item name="titleTextAppearance">@style/TextAppearance.MenuApp.Title</item>
+        <item name="navigationIconTint">@color/text_primary</item>
+    </style>
+
+    <!-- Dividers -->
+    <style name="Widget.MenuApp.Divider" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/stroke_thin</item>
+        <item name="android:background">@color/outline_soft</item>
+    </style>
+
+    <!-- Text fields -->
+    <style name="ThemeOverlay.MenuApp.Field" parent="ThemeOverlay.Material3.TextInputEditText.OutlinedBox">
+        <item name="editTextStyle">@style/Widget.MenuApp.EditText</item>
+        <item name="colorControlActivated">@color/gold</item>
+        <item name="android:textColorHighlight">#66F9C20E</item>
+    </style>
+    <style name="Widget.MenuApp.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.MenuApp.Field</item>
+        <item name="boxBackgroundColor">@color/surface_card</item>
+        <item name="boxStrokeColor">@color/field_stroke_selector</item>
+        <item name="boxStrokeErrorColor">@color/status_error</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_sm</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_sm</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_sm</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_sm</item>
+        <item name="hintTextColor">@color/field_hint_selector</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="startIconTint">@color/text_secondary</item>
+        <item name="endIconTint">@color/text_secondary</item>
+        <item name="errorTextColor">@color/status_error</item>
+        <item name="errorIconTint">@color/status_error</item>
+    </style>
+    <!-- Rounded fields used on Login and Sign up -->
+    <style name="Widget.MenuApp.TextInputLayout.Pill">
+        <item name="boxCornerRadiusTopStart">@dimen/radius_lg</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_lg</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_lg</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_lg</item>
+    </style>
+    <style name="Widget.MenuApp.EditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.BodyLarge</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Dialogs -->
+    <style name="ThemeOverlay.MenuApp.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/Widget.MenuApp.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.MenuApp.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.MenuApp.Button.Dialog</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.MenuApp.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Widget.MenuApp.Dialog.Body</item>
+    </style>
+    <style name="Widget.MenuApp.Dialog" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">@color/surface_card</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.MenuApp.Dialog</item>
+    </style>
+    <style name="Widget.MenuApp.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.Title</item>
+        <item name="android:maxLines">3</item>
+    </style>
+    <style name="Widget.MenuApp.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.BodyLarge</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Bottom sheets -->
+    <style name="ThemeOverlay.MenuApp.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.MenuApp.BottomSheet</item>
+    </style>
+    <style name="Widget.MenuApp.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface_card</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.MenuApp.BottomSheet</item>
+    </style>
+</resources>

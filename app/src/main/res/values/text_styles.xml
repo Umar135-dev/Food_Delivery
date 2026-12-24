@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Text styles. Use with android:textAppearance; the default colours are readable on every light surface. -->
+    <style name="TextAppearance.MenuApp" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Display">
+        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:lineHeight" tools:targetApi="p">36sp</item>
+        <item name="lineHeight">36sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Title">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:lineHeight" tools:targetApi="p">28sp</item>
+        <item name="lineHeight">28sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Section">
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:lineHeight" tools:targetApi="p">24sp</item>
+        <item name="lineHeight">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Label">
+        <item name="android:textSize">@dimen/text_body_large</item>
+        <item name="android:lineHeight" tools:targetApi="p">24sp</item>
+        <item name="lineHeight">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.MenuApp.BodyLarge">
+        <item name="android:textSize">@dimen/text_body_large</item>
+        <item name="android:lineHeight" tools:targetApi="p">24sp</item>
+        <item name="lineHeight">24sp</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Body">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:lineHeight" tools:targetApi="p">20sp</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+    <style name="TextAppearance.MenuApp.BodyStrong">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:lineHeight" tools:targetApi="p">20sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Caption">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:lineHeight" tools:targetApi="p">16sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Overline">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:lineHeight" tools:targetApi="p">16sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Price">
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:lineHeight" tools:targetApi="p">24sp</item>
+        <item name="lineHeight">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_price</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Error">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:lineHeight" tools:targetApi="p">20sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/status_error</item>
+    </style>
+    <style name="TextAppearance.MenuApp.Button">
+        <item name="android:textSize">@dimen/text_body_large</item>
+        <item name="android:lineHeight" tools:targetApi="p">24sp</item>
+        <item name="lineHeight">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

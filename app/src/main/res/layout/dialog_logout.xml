@@ -5,7 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:padding="24dp"
+    android:padding="@dimen/space_xl"
     android:background="@drawable/bg_logout_dialog">
 
     <!-- Logout icon -->
@@ -14,66 +14,52 @@
         android:layout_height="58dp"
         android:gravity="center"
         android:text="!"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        android:textColor="#1A1206"
-        android:background="@drawable/bg_logout_icon" />
+        android:background="@drawable/bg_logout_icon"
+        android:textAppearance="@style/TextAppearance.MenuApp.Display" />
 
     <!-- Title -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="@dimen/space_lg"
         android:text="Are you sure?"
-        android:textColor="#FFFFFF"
-        android:textSize="21sp"
-        android:textStyle="bold" />
+        android:textAppearance="@style/TextAppearance.MenuApp.Title" />
 
     <!-- Description -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="@dimen/space_md"
         android:gravity="center"
         android:text="Are you sure you want to log out of your account? You will need to sign in again to continue ordering."
-        android:textColor="#BDB7AE"
-        android:textSize="14sp"
-        android:lineSpacingExtra="4dp" />
+        android:lineSpacingExtra="4dp"
+        android:textAppearance="@style/TextAppearance.MenuApp.Body"
+        android:textColor="@color/text_secondary" />
 
     <!-- Buttons -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
+        android:layout_marginTop="@dimen/space_xl"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
         <com.google.android.material.button.MaterialButton
+            style="@style/Widget.MenuApp.Button.Outlined"
             android:id="@+id/btnCancelLogout"
             android:layout_width="0dp"
-            android:layout_height="50dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Cancel"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:backgroundTint="#302923"
-            app:cornerRadius="14dp" />
+            android:text="Cancel" />
 
         <com.google.android.material.button.MaterialButton
+            style="@style/Widget.MenuApp.Button"
             android:id="@+id/btnConfirmLogout"
             android:layout_width="0dp"
-            android:layout_height="50dp"
-            android:layout_marginStart="12dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
             android:layout_weight="1"
-            android:text="Logout"
-            android:textAllCaps="false"
-            android:textColor="#1A1206"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:backgroundTint="#F9C20E"
-            app:cornerRadius="14dp" />
+            android:text="Logout" />
 
     </LinearLayout>
 

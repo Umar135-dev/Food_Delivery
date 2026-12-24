@@ -6,7 +6,6 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -17,6 +16,7 @@ import com.example.menu_app.data.OrderTotals
 import com.example.menu_app.repository.MenuRepository
 import com.example.menu_app.repository.OrderRepository
 import com.example.menu_app.utils.Money
+import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.example.menu_app.utils.PriceEstimator
 import com.example.menu_app.utils.applySystemBarInsets
 
@@ -35,9 +35,9 @@ class CartActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableBrandEdgeToEdge()
         setContentView(R.layout.activity_cart)
-        applySystemBarInsets()
+        applySystemBarInsets(bottomId = R.id.summaryBox)
         CartManager.init(applicationContext)
 
         tvEmptyCart = findViewById(R.id.tvEmptyCart)

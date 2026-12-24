@@ -7,11 +7,11 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.example.menu_app.R
 import com.example.menu_app.data.PlaceOrderResult
 import com.example.menu_app.utils.Money
+import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.example.menu_app.utils.applySystemBarInsets
 
 class OrderConfirmationActivity : AppCompatActivity() {
@@ -45,7 +45,7 @@ class OrderConfirmationActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableBrandEdgeToEdge()
         setContentView(R.layout.activity_order_confirmation)
         applySystemBarInsets()
 

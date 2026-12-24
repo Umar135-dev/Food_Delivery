@@ -7,8 +7,7 @@ import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -19,6 +18,7 @@ import com.example.menu_app.data.OrderSummary
 import com.example.menu_app.repository.MenuRepository
 import com.example.menu_app.repository.OrderRepository
 import com.example.menu_app.utils.Money
+import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.example.menu_app.utils.applySystemBarInsets
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -34,9 +34,9 @@ class OrderHistoryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableBrandEdgeToEdge()
         setContentView(R.layout.activity_order_history)
-        applySystemBarInsets()
+        applySystemBarInsets(bottomId = R.id.sheet)
         CartManager.init(applicationContext)
 
         progress = findViewById(R.id.progressOrders)
@@ -103,7 +103,7 @@ class OrderHistoryActivity : AppCompatActivity() {
             if (order.orderNotes.isNotBlank()) appendLine("Order notes: ${order.orderNotes}")
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Order #${order.displayNumber}")
             .setMessage(text.trim())
             .setPositiveButton("Close", null)

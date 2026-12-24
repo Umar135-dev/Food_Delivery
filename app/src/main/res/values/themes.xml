@@ -1,6 +1,7 @@
-<resources>
-    <!--  Main application theme  -->
-    <style name="Theme.Menu_App" parent="Theme.Material3.DayNight.NoActionBar">
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--  Main application theme. Fixed to light: every screen is designed with light surfaces.
+          Widget and text styles are in widget_styles.xml and text_styles.xml.  -->
+    <style name="Theme.Menu_App" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/gold</item>
         <item name="colorOnPrimary">@color/on_gold</item>
         <item name="colorPrimaryContainer">@color/gold</item>
@@ -9,14 +10,38 @@
         <item name="colorOnSecondary">@color/on_gold</item>
         <item name="colorSecondaryContainer">@color/gold</item>
         <item name="colorOnSecondaryContainer">@color/on_gold</item>
+        <item name="colorError">@color/status_error</item>
+
+        <!-- Surfaces used by dialogs, popup menus, sheets and cards -->
+        <item name="android:colorBackground">@color/surface_page</item>
+        <item name="colorSurface">@color/surface_card</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/text_secondary</item>
+        <item name="colorOutlineVariant">@color/outline_soft</item>
+        <item name="colorSurfaceContainer">@color/surface_card</item>
+        <item name="colorSurfaceContainerLow">@color/surface_card</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_card</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_page_alt</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+
+        <!-- Keep raised surfaces white instead of tinting them gold -->
+        <item name="elevationOverlayEnabled">false</item>
+
+        <!-- Shared component styles -->
+        <item name="materialButtonStyle">@style/Widget.MenuApp.Button</item>
+        <item name="textInputStyle">@style/Widget.MenuApp.TextInputLayout</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MenuApp.Dialog</item>
+        <item name="toolbarStyle">@style/Widget.MenuApp.Toolbar</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.MenuApp.BottomSheet</item>
     </style>
 
     <!-- System splash stays light in both Day and Night mode. -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/drink_cream</item>
+        <item name="windowSplashScreenBackground">@color/surface_page</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/bike</item>
         <item name="postSplashScreenTheme">@style/Theme.Menu_App</item>
-        <item name="android:windowBackground">@color/drink_cream</item>
+        <item name="android:windowBackground">@color/surface_page</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
@@ -50,8 +75,8 @@
         <item name="android:minHeight">52dp</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textColorHint">@color/hint_grey</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
         <item name="android:textSize">16sp</item>
         <item name="android:maxLines">1</item>
         <item name="android:textStyle">bold</item>
@@ -76,33 +101,5 @@
         <item name="android:textColorHint">#9E9E9E</item>
         <item name="android:textSize">14sp</item>
         <item name="android:maxLines">1</item>
-    </style>
-    <!--  Gold-focused input fields  -->
-    <style name="ThemeOverlay.MenuApp.Field" parent="">
-        <item name="colorControlActivated">@color/gold</item>
-        <item name="colorAccent">@color/gold</item>
-        <item name="android:textColorHighlight">#66F9C20E</item>
-    </style>
-    <!--  Outlined text input  -->
-    <style name="Widget.MenuApp.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
-        <item name="android:theme">@style/ThemeOverlay.MenuApp.Field</item>
-        <item name="boxBackgroundColor">@color/drink_cream</item>
-        <item name="boxStrokeColor">@color/field_stroke_selector</item>
-        <item name="boxStrokeErrorColor">@color/error_red</item>
-        <item name="boxCornerRadiusTopStart">12dp</item>
-        <item name="boxCornerRadiusTopEnd">12dp</item>
-        <item name="boxCornerRadiusBottomStart">12dp</item>
-        <item name="boxCornerRadiusBottomEnd">12dp</item>
-        <item name="hintTextColor">@color/field_hint_selector</item>
-        <item name="android:textColorHint">@color/drink_muted</item>
-        <item name="errorTextColor">@color/error_red</item>
-        <item name="errorIconTint">@color/error_red</item>
-    </style>
-    <!--  Text input edit text  -->
-    <style name="Widget.MenuApp.EditText" parent="Widget.MaterialComponents.TextInputEditText.OutlinedBox">
-        <item name="android:textColor">@color/drink_brown</item>
-        <item name="android:textColorHint">@color/drink_muted</item>
-        <item name="android:textColorHighlight">#66F9C20E</item>
-        <item name="android:textSize">15sp</item>
     </style>
 </resources>

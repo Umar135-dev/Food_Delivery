@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_gold">#F9C20E</color>
-    <color name="brand_black">#0A0A0A</color>
-    <color name="brand_ink">#1A1206</color>
-    <color name="brand_gold_soft">#FFF1C7</color>
-    <color name="pill_nav_bg">#FFFFFF</color>
-    <color name="pill_nav_stroke">#F3DFA0</color>
+    <color name="brand_gold">@color/gold</color>
+    <color name="brand_ink">@color/on_gold</color>
+    <color name="brand_gold_soft">@color/surface_highlight</color>
+    <color name="pill_nav_bg">@color/surface_card</color>
+    <color name="pill_nav_stroke">@color/outline_gold</color>
     <color name="pill_nav_active_circle">@color/brand_gold</color>
     <color name="pill_nav_active_icon">@color/brand_ink</color>
     <color name="pill_nav_active_label">@color/brand_ink</color>
-    <color name="pill_nav_inactive">#70675A</color>
-    <color name="pill_nav_badge_bg">#D32F2F</color>
+    <color name="pill_nav_inactive">@color/text_secondary</color>
+    <color name="pill_nav_badge_bg">@color/error_red</color>
     <color name="pill_nav_badge_text">#FFFFFF</color>
 </resources>

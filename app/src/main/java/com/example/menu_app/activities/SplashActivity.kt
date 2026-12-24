@@ -165,8 +165,8 @@ class SplashActivity : AppCompatActivity() {
 
         super.onCreate(savedInstanceState)
 
-        // The activity window behind the system splash is always the app's gold.
-        window.setBackgroundDrawableResource(R.color.gold)
+        // The activity window behind the system splash is always the light page colour.
+        window.setBackgroundDrawableResource(R.color.surface_page)
         configureLightEdgeToEdge()
 
         if (!shouldPlaySplash) {

@@ -1,10 +1,6 @@
 package com.example.menu_app.activities
 
 import android.content.Intent
-import android.graphics.Color
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -22,6 +18,9 @@ import com.example.menu_app.R
 import com.example.menu_app.auth.UserManager
 import com.example.menu_app.databinding.ActivityAuthBinding
 import com.example.menu_app.utils.addSpringTouchEffect
+import com.example.menu_app.utils.applySystemBarInsets
+import com.example.menu_app.utils.enableBrandEdgeToEdge
+import com.example.menu_app.utils.footerWithAction
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.GoogleAuthProvider
@@ -44,39 +43,17 @@ class AuthActivity : AppCompatActivity() {
             return
         }
 
+        enableBrandEdgeToEdge()
         binding = ActivityAuthBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarInsets(bottomId = R.id.authCard)
 
         // ------------------------------------------------------------
         // Style the Sign Up footer text
         // ------------------------------------------------------------
 
-        val footerText = "Don't have an account? Sign Up"
-        val spannable = SpannableString(footerText)
-
-        val signUpStart = footerText.indexOf("Sign Up")
-        val signUpEnd = signUpStart + "Sign Up".length
-
-        // Apply grey color to the complete footer.
-        spannable.setSpan(
-            ForegroundColorSpan(Color.parseColor("#555555")),
-            0,
-            footerText.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-
-        // Apply a distinct color only to Sign Up.
-        spannable.setSpan(
-            ForegroundColorSpan(Color.parseColor("#A66F00")),
-            signUpStart,
-            signUpEnd,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-
-        binding.tvToggleAuthMode.setText(
-            spannable,
-            TextView.BufferType.SPANNABLE
-        )
+        binding.tvToggleAuthMode.text =
+            footerWithAction("Don't have an account? Sign Up", "Sign Up")
 
         // ------------------------------------------------------------
         // Button effects

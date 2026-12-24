@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/register_bg"
+    android:background="@color/surface_page"
     tools:context=".activities.MainActivity">
 
 
@@ -16,9 +16,9 @@
         android:layout_alignParentTop="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="15dp"
-        android:paddingBottom="20dp">
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_lg">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -31,9 +31,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Menu"
-                android:textColor="@color/gold"
-                android:textSize="30sp"
-                android:textStyle="bold" />
+                android:textColor="@color/text_accent"
+                android:textAppearance="@style/TextAppearance.MenuApp.Display" />
 
             <TextView
                 android:id="@+id/textViewSubtitle"
@@ -41,8 +40,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="What would you like today?"
-                android:textColor="#B3FFFFFF"
-                android:textSize="14sp" />
+                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                android:textColor="@color/text_secondary" />
         </LinearLayout>
 
         <FrameLayout
@@ -52,14 +51,16 @@
 
             <ImageView
                 android:id="@+id/navCart"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
                 android:layout_gravity="center"
                 android:clickable="true"
                 android:contentDescription="View Cart"
                 android:focusable="true"
-                android:padding="8dp"
-                android:src="@drawable/ic_cart" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="10dp"
+                android:src="@drawable/ic_cart"
+                app:tint="@color/text_primary" />
 
             <TextView
                 android:id="@+id/tvCartBadge"
@@ -87,7 +88,8 @@
             android:contentDescription="Profile"
             android:focusable="true"
             android:padding="10dp"
-            android:src="@drawable/ic_profile" />
+            android:src="@drawable/ic_profile"
+            app:tint="@color/on_gold" />
     </LinearLayout>
 
 
@@ -97,8 +99,8 @@
         android:layout_height="match_parent"
         android:layout_below="@id/headerLayout"
         android:background="@drawable/signupform_bg"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="20dp"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingTop="@dimen/space_lg"
         android:paddingBottom="104dp" />
 
 

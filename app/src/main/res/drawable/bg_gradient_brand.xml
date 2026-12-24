@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- White page with a soft gold glow at the top -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:angle="270"
-        android:centerColor="#2B2B2B"
-        android:endColor="@color/dark_header"
-        android:startColor="#3A2A10" />
+        android:centerColor="@color/surface_page"
+        android:endColor="@color/surface_page"
+        android:startColor="@color/surface_highlight" />
 </shape>
