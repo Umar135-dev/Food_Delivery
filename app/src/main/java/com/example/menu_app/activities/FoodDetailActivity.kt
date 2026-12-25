@@ -2,35 +2,36 @@ package com.example.menu_app.activities
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
-import com.bumptech.glide.Glide
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import com.example.menu_app.R
 import com.example.menu_app.data.CartManager
+import com.example.menu_app.data.MenuCategories
 import com.example.menu_app.data.MenuItem
+import com.example.menu_app.databinding.ActivityFoodDetailBinding
 import com.example.menu_app.repository.MenuRepository
+import com.example.menu_app.repository.OrderRepository
 import com.example.menu_app.utils.Money
+import com.example.menu_app.utils.applySystemBarInsets
 import com.example.menu_app.utils.enableBrandEdgeToEdge
-import com.google.android.material.textfield.TextInputEditText
+import com.example.menu_app.utils.loadMenuImage
+import com.example.menu_app.utils.showLoading
+import com.example.menu_app.utils.showMessage
 import java.util.Locale
 
-
+/** One food or drink item, read from the live menu when the screen opens. */
 class FoodDetailActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_MENU_ITEM_ID = "menu_item_id"
+        private const val STATE_QUANTITY = "quantity"
 
-        @Suppress("unused")
         fun start(context: Context, menuItemId: String) {
             context.startActivity(
                 Intent(context, FoodDetailActivity::class.java).putExtra(EXTRA_MENU_ITEM_ID, menuItemId),
@@ -38,139 +39,130 @@ class FoodDetailActivity : AppCompatActivity() {
         }
     }
 
+    private lateinit var binding: ActivityFoodDetailBinding
     private val menuRepository = MenuRepository()
     private var item: MenuItem? = null
     private var quantity = 1
 
-    private lateinit var tvQuantity: TextView
-    private lateinit var btnMinus: ImageButton
-    private lateinit var btnPlus: ImageButton
-    private lateinit var btnAddToCart: Button
-    private lateinit var btnBuyNow: Button
-    private lateinit var etSpecialInstructions: TextInputEditText
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableBrandEdgeToEdge()
-        setContentView(R.layout.activity_food_detail)
-        applyDetailInsets()
+        binding = ActivityFoodDetailBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets(bottomId = R.id.bottomBar, hideBottomWhenCramped = true)
         CartManager.init(applicationContext)
+        quantity = savedInstanceState?.getInt(STATE_QUANTITY) ?: 1
 
-        tvQuantity = findViewById(R.id.tvQuantity)
-        btnMinus = findViewById(R.id.btnMinus)
-        btnPlus = findViewById(R.id.btnPlus)
-        btnAddToCart = findViewById(R.id.btnAddToCart)
-        btnBuyNow = findViewById(R.id.btnBuyNow)
-        etSpecialInstructions = findViewById(R.id.etSpecialInstructions)
-
-        findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
-        setActionsEnabled(enabled = false)
+        binding.btnBack.setOnClickListener { finish() }
 
         val menuItemId = intent.getStringExtra(EXTRA_MENU_ITEM_ID)
         if (menuItemId.isNullOrBlank()) {
-            Toast.makeText(this, "Item not found", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        btnMinus.setOnClickListener {
-            if (quantity > 1) {
-                quantity--
-                showQuantity()
-            }
+        binding.btnMinus.setOnClickListener {
+            quantity--
+            showQuantity()
         }
-        btnPlus.setOnClickListener {
-            val max = item?.maxQuantity ?: 1
-            if (quantity < max) {
-                quantity++
-                showQuantity()
-            } else {
-                Toast.makeText(this, "Maximum $max per order", Toast.LENGTH_SHORT).show()
-            }
+        binding.btnPlus.setOnClickListener {
+            quantity++
+            showQuantity()
         }
-        btnAddToCart.setOnClickListener {
-            if (addToCart()) Toast.makeText(this, "Added to cart", Toast.LENGTH_SHORT).show()
+        binding.btnAddToCart.setOnClickListener {
+            val menuItem = item ?: return@setOnClickListener
+            val message = if (addToCart(menuItem)) getString(R.string.detail_added)
+            else getString(R.string.max_per_order, menuItem.maxQuantity)
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            showQuantity()
         }
-        btnBuyNow.setOnClickListener {
-            if (addToCart()) startActivity(Intent(this, CartActivity::class.java))
+        binding.btnBuyNow.setOnClickListener {
+            addToCart(item ?: return@setOnClickListener)
+            startActivity(Intent(this, CartActivity::class.java))
         }
 
-        showQuantity()
         loadItem(menuItemId)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // The cart can have changed while it was open on top of this screen.
+        if (item != null) showQuantity()
+    }
 
-    private fun applyDetailInsets() {
-        val density = resources.displayMetrics.density
-        val baseMargin = (20 * density).toInt()
-        val baseBottom = (16 * density).toInt()
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val bar = findViewById<View>(R.id.buttonBar)
-            bar.setPadding(bar.paddingLeft, bar.paddingTop, bar.paddingRight, baseBottom + bars.bottom)
-            findViewById<View>(R.id.btnBack).updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = baseMargin + bars.top
-            }
-            insets
-        }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_QUANTITY, quantity)
     }
 
     private fun loadItem(id: String) {
+        binding.stateView.showLoading()
         menuRepository.getItem(id) { result ->
-            result.onSuccess { menuItem ->
-                item = menuItem
-                bind(menuItem)
-            }.onFailure {
-                Toast.makeText(this, it.message ?: "Could not load this item", Toast.LENGTH_LONG).show()
-                finish()
+            if (isDestroyed) return@getItem
+            result.onSuccess { bind(it) }.onFailure {
+                binding.stateView.showMessage(
+                    R.string.detail_error_title, OrderRepository.describe(it), R.string.menu_retry
+                ) { loadItem(id) }
             }
         }
     }
 
     private fun bind(menuItem: MenuItem) {
-        findViewById<TextView>(R.id.tvFoodName).text = menuItem.name
-        findViewById<TextView>(R.id.tvFoodSubtitle).text = menuItem.subtitle
-        findViewById<TextView>(R.id.tvDescription).text = menuItem.description
-        findViewById<TextView>(R.id.tvPrice).text = Money.format(Money.toCents(menuItem.price))
-        findViewById<TextView>(R.id.tvRating).text =
-            String.format(Locale.US, "(%.1f)", menuItem.rating)
-        findViewById<TextView>(R.id.tvAvailability).text =
-            if (menuItem.available) "Available" else "Currently unavailable"
+        item = menuItem
+        binding.stateView.root.isVisible = false
+        binding.scrollContent.visibility = View.VISIBLE
+        binding.bottomBar.isVisible = menuItem.available
+        binding.orderOptions.isVisible = menuItem.available
 
-        val image = findViewById<ImageView>(R.id.imgFood)
-        Glide.with(this)
-            .load(menuItem.imageUrl.takeIf { it.isNotBlank() })
-            .placeholder(R.drawable.ic_food_placeholder)
-            .error(R.drawable.ic_food_placeholder)
-            .into(image)
+        // A whole bottle is easier to recognise than its middle.
+        binding.imgFood.scaleType =
+            if (menuItem.category == MenuCategories.DRINKS) ImageView.ScaleType.FIT_CENTER
+            else ImageView.ScaleType.CENTER_CROP
+        binding.imgFood.loadMenuImage(menuItem.id, menuItem.imageUrl)
 
-        quantity = quantity.coerceIn(1, menuItem.maxQuantity.coerceAtLeast(1))
+        binding.tvFoodName.text = menuItem.name
+        binding.tvFoodSubtitle.text = menuItem.subtitle
+        binding.tvFoodSubtitle.isVisible = menuItem.subtitle.isNotBlank()
+        binding.tvPrice.text = Money.formatRupees(menuItem.price)
+        binding.tvDescription.text =
+            menuItem.description.ifBlank { getString(R.string.detail_no_description) }
+        binding.tvRating.isVisible = menuItem.rating > 0
+        binding.tvRating.text =
+            getString(R.string.detail_rating, String.format(Locale.US, "%.1f", menuItem.rating))
+
+        val available = menuItem.available
+        binding.tvAvailability.setText(
+            if (available) R.string.detail_available else R.string.menu_unavailable
+        )
+        binding.tvAvailability.setTextColor(
+            ContextCompat.getColor(this, if (available) R.color.status_success else R.color.status_error)
+        )
+        binding.tvAvailability.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(this, if (available) R.color.surface_success else R.color.surface_error)
+        )
         showQuantity()
-        setActionsEnabled(menuItem.available)
     }
 
     private fun showQuantity() {
-        tvQuantity.text = quantity.toString()
+        val menuItem = item ?: return
+        val max = menuItem.maxQuantity.coerceAtLeast(1)
+        val inCart = CartManager.quantityOf(menuItem.id)
+
+        quantity = quantity.coerceIn(1, max)
+        binding.tvQuantity.text = quantity.toString()
+        binding.btnMinus.isEnabled = quantity > 1
+        binding.btnPlus.isEnabled = quantity < max
+        binding.btnMinus.alpha = if (binding.btnMinus.isEnabled) 1f else 0.4f
+        binding.btnPlus.alpha = if (binding.btnPlus.isEnabled) 1f else 0.4f
+        binding.tvInCart.isVisible = inCart > 0
+        binding.tvInCart.text = getString(R.string.detail_in_cart, inCart)
+        binding.tvTotal.text = Money.format(Money.toCents(menuItem.price) * quantity)
     }
 
-    private fun setActionsEnabled(enabled: Boolean) {
-        btnAddToCart.isEnabled = enabled
-        btnBuyNow.isEnabled = enabled
-        btnPlus.isEnabled = enabled
-        btnMinus.isEnabled = enabled
-        val alpha = if (enabled) 1f else 0.5f
-        btnAddToCart.alpha = alpha
-        btnBuyNow.alpha = alpha
-    }
-
-    private fun addToCart(): Boolean {
-        val current = item
-        if ((current == null) || (!current.available)) {
-            Toast.makeText(this, "This item is not available right now", Toast.LENGTH_SHORT).show()
-            return false
-        }
-        val note = etSpecialInstructions.text?.toString()?.trim().orEmpty()
-        CartManager.add(current, quantity, note)
-        return true
+    /** Returns false when the cart could not take the whole quantity. */
+    private fun addToCart(menuItem: MenuItem): Boolean {
+        val before = CartManager.quantityOf(menuItem.id)
+        val note = binding.etSpecialInstructions.text?.toString()?.trim().orEmpty()
+        return CartManager.add(menuItem, quantity, note) == before + quantity
     }
 }

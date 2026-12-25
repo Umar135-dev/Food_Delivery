@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_page_alt"
-    android:fillViewport="true"
     android:overScrollMode="never"
     android:scrollbars="none">
 
@@ -14,41 +12,6 @@
         android:orientation="vertical"
         android:paddingBottom="@dimen/space_xl">
 
-        <!-- Page Introduction -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/space_sm"
-            android:paddingBottom="@dimen/space_lg">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ABOUT Food Delivery App"
-                android:textAppearance="@style/TextAppearance.MenuApp.Overline"
-                android:textColor="@color/text_accent" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="Good food. Made easier."
-                android:lineSpacingExtra="2dp"
-                android:textAppearance="@style/TextAppearance.MenuApp.Display" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="Discover your favourites, order with confidence and enjoy a simpler food ordering experience."
-                android:lineSpacingMultiplier="1.25"
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-        </LinearLayout>
-
-        <!-- Main Hero Banner -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.MenuApp.Card.Highlight"
             android:layout_width="match_parent"
@@ -58,259 +21,31 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="@dimen/space_xl">
+                android:padding="@dimen/space_lg">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_chip_status"
-                    android:backgroundTint="@color/surface_card"
-                    android:paddingStart="@dimen/space_md"
-                    android:paddingEnd="@dimen/space_md"
-                    android:paddingTop="@dimen/space_sm"
-                    android:paddingBottom="@dimen/space_sm"
-                    android:text="YOUR FOOD, YOUR WAY"
+                    android:text="@string/app_name"
                     android:textAppearance="@style/TextAppearance.MenuApp.Overline"
                     android:textColor="@color/text_accent" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:text="Make every order a little more satisfying."
-                    android:lineSpacingExtra="2dp"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/about_headline"
                     android:textAppearance="@style/TextAppearance.MenuApp.Display" />
 
-                <View
-                    android:layout_width="48dp"
-                    android:layout_height="4dp"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:background="@color/gold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:text="From exploring the menu to completing checkout, Menu_App brings your food ordering experience together in one place."
-                    android:lineSpacingMultiplier="1.3"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                    android:textColor="@color/text_secondary" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Profile Section Heading -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:layout_marginBottom="@dimen/space_md"
-            android:text="YOUR ACCOUNT"
-            android:textAppearance="@style/TextAppearance.MenuApp.Overline" />
-
-        <!-- Profile Header -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.MenuApp.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/space_lg">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    app:cardBackgroundColor="@color/gold"
-                    app:cardCornerRadius="29dp"
-                    app:cardElevation="0dp">
-
-                    <TextView
-                        android:id="@+id/tvAvatarLetter"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="M"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Display" />
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_lg"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Welcome back,"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
-
-                    <TextView
-                        android:id="@+id/tvProfileName"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xs"
-                        android:ellipsize="end"
-                        android:maxLines="2"
-                        android:text="Menu_App Member"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Section" />
-
-                    <TextView
-                        android:id="@+id/tvProfileEmail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xs"
-                        android:ellipsize="end"
-                        android:maxLines="2"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
-
-                </LinearLayout>
-
-                <View
-                    android:layout_width="5dp"
-                    android:layout_height="42dp"
-                    android:background="@color/gold" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Our Mission -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.MenuApp.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/space_xl">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="OUR STORY"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Overline"
-                    android:textColor="@color/text_accent" />
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
-                    android:text="@string/about_mission_title"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Title" />
-
-                <View
-                    android:layout_width="42dp"
-                    android:layout_height="4dp"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:background="@color/gold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:lineSpacingMultiplier="1.3"
-                    android:text="@string/about_mission_body"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                    android:textColor="@color/text_secondary" />
-
+                    android:text="@string/about_intro"
+                    android:textAppearance="@style/TextAppearance.MenuApp.BodyLarge" />
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Why Choose Menu_App -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="THE MENU_APP EXPERIENCE"
-                android:textAppearance="@style/TextAppearance.MenuApp.Overline"
-                android:textColor="@color/text_accent" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/about_features_title"
-                android:textAppearance="@style/TextAppearance.MenuApp.Title" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:lineSpacingMultiplier="1.25"
-                android:text="@string/why_order_from_us"
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-        </LinearLayout>
-
-        <!-- Feature 01 -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.MenuApp.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/space_lg">
-
-                <TextView
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/bg_chip_status"
-                    android:gravity="center"
-                    android:text="01"
-                    android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
-                    android:textColor="@color/text_accent" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_lg"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Convenient Ordering"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xs"
-                        android:text="Explore food options and place your order in a few simple steps."
-                        android:lineSpacingMultiplier="1.2"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Feature 02 -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.MenuApp.Card"
             android:layout_width="match_parent"
@@ -320,255 +55,206 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/space_lg">
-
-                <TextView
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/bg_chip_status"
-                    android:gravity="center"
-                    android:text="02"
-                    android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
-                    android:textColor="@color/text_accent" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_lg"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Food Prepared with Care"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xs"
-                        android:text="Find food options prepared to order and ready to enjoy."
-                        android:lineSpacingMultiplier="1.2"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Feature 03 -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.MenuApp.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/space_lg">
-
-                <TextView
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/bg_chip_status"
-                    android:gravity="center"
-                    android:text="03"
-                    android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
-                    android:textColor="@color/text_accent" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_lg"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Clear and Secure Checkout"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xs"
-                        android:text="Review your order details before confirming your purchase."
-                        android:lineSpacingMultiplier="1.2"
-                        android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- How It Works -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.MenuApp.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="@dimen/space_xl">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="A SIMPLE WAY TO ORDER"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Overline"
-                    android:textColor="@color/text_accent" />
+                android:padding="@dimen/space_lg">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:text="Your order, made simple."
-                    android:textAppearance="@style/TextAppearance.MenuApp.Title" />
+                    android:text="@string/about_steps_title"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Section" />
 
-                <!-- Step 1 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xl"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:gravity="center_vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minWidth="30dp"
-                        android:minHeight="30dp"
-                        android:includeFontPadding="false"
                         android:background="@drawable/bg_logout_icon"
                         android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="@dimen/space_xxl"
+                        android:minHeight="@dimen/space_xxl"
                         android:text="1"
                         android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_md"
-                        android:layout_weight="1"
-                        android:text="Explore the menu and choose your favourites."
+                        android:text="@string/about_step_1"
                         android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                        android:textColor="@color/text_secondary" />
-
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_weight="1" />
                 </LinearLayout>
 
-                <!-- Step 2 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:gravity="center_vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minWidth="30dp"
-                        android:minHeight="30dp"
-                        android:includeFontPadding="false"
                         android:background="@drawable/bg_logout_icon"
                         android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="@dimen/space_xxl"
+                        android:minHeight="@dimen/space_xxl"
                         android:text="2"
                         android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_md"
-                        android:layout_weight="1"
-                        android:text="Add your selections to the cart and review your order."
+                        android:text="@string/about_step_2"
                         android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                        android:textColor="@color/text_secondary" />
-
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_weight="1" />
                 </LinearLayout>
 
-                <!-- Step 3 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:gravity="center_vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minWidth="30dp"
-                        android:minHeight="30dp"
-                        android:includeFontPadding="false"
                         android:background="@drawable/bg_logout_icon"
                         android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="@dimen/space_xxl"
+                        android:minHeight="@dimen/space_xxl"
                         android:text="3"
                         android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_md"
-                        android:layout_weight="1"
-                        android:text="Confirm your order and keep track of your order history."
+                        android:text="@string/about_step_3"
                         android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                        android:textColor="@color/text_secondary" />
-
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_weight="1" />
                 </LinearLayout>
-
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Account Actions Heading -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:layout_marginBottom="@dimen/space_md"
-            android:text="YOUR ACTIVITY"
-            android:textAppearance="@style/TextAppearance.MenuApp.Overline" />
-
-        <!-- My Orders Button -->
-        <com.google.android.material.button.MaterialButton
-            style="@style/Widget.MenuApp.Button"
-            android:id="@+id/btnOrderHistory"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.MenuApp.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="My Orders" />
+            android:layout_marginTop="@dimen/space_md">
 
-        <!-- Logout Button -->
-        <com.google.android.material.button.MaterialButton
-            style="@style/Widget.MenuApp.Button.Danger"
-            android:id="@+id/btnLogout"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/about_points_title"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Section" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/about_point_1_title"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/about_point_1_body"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/about_point_2_title"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/about_point_2_body"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/about_point_3_title"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/about_point_3_body"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.MenuApp.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:text="@string/logout" />
+            android:layout_marginTop="@dimen/space_md">
 
-        <!-- Footer -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/about_help_title"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Section" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/about_help_body"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                    android:textColor="@color/text_secondary" />
+
+                <Button
+                    android:id="@+id/btnOrderHistory"
+                    style="@style/Widget.MenuApp.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="@string/orders_title" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
-            android:id="@+id/txtPrivacyPolicy"
+            android:id="@+id/tvVersion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
+            android:textAppearance="@style/TextAppearance.MenuApp.Caption"
             android:gravity="center"
-            android:minHeight="48dp"
-            android:padding="@dimen/space_sm"
-            android:text="@string/about_legal"
-            android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
-
+            tools:text="Version 1.0" />
     </LinearLayout>
-
 </ScrollView>

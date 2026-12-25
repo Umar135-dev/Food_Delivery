@@ -1,329 +1,225 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_page_alt"
-    android:fillViewport="true"
-    android:overScrollMode="never">
+    android:background="@color/surface_page"
+    android:orientation="vertical"
+    tools:context=".activities.ProfileActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/space_xl">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="@dimen/space_lg">
 
-        <!-- Back Button -->
-        <LinearLayout
+        <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="wrap_content"
-            android:layout_height="52dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="@dimen/space_sm"
-            android:paddingEnd="@dimen/space_xl"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:contentDescription="Go back">
-
-            <TextView
-                android:id="@+id/tvBack"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="←"
-                android:textAppearance="@style/TextAppearance.MenuApp.Display" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_md"
-                android:text="Back"
-                android:textAppearance="@style/TextAppearance.MenuApp.Section" />
-
-        </LinearLayout>
-
-        <!-- Page Heading -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:text="My Profile"
-            android:textAppearance="@style/TextAppearance.MenuApp.Display" />
+            style="@style/Widget.MenuApp.IconButton.Back" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:id="@+id/tvTitle"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:text="Manage your personal information and account details."
-            android:textAppearance="@style/TextAppearance.MenuApp.Body"
-            android:textColor="@color/text_secondary" />
-
-        <!-- Profile Header Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:background="@drawable/bg_profile_card"
-            android:elevation="2dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="@dimen/space_lg"
-            android:id="@+id/profileHeader">
-
-            <ImageView
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:background="@drawable/profile_icon_bg"
-                android:contentDescription="Profile icon"
-                android:padding="@dimen/space_lg"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_profile"
-                app:tint="@color/on_gold" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:id="@+id/profileHeaderText"
-                android:layout_marginStart="@dimen/space_lg"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvProfileName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Your Name"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Title" />
-
-                <TextView
-                    android:id="@+id/tvProfileEmail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:text="your@email.com"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                    android:textColor="@color/text_secondary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:background="@drawable/bg_chip_status"
-                    android:paddingStart="@dimen/space_md"
-                    android:paddingEnd="@dimen/space_md"
-                    android:paddingTop="@dimen/space_xs"
-                    android:paddingBottom="@dimen/space_xs"
-                    android:text="MENU_APP MEMBER"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Overline"
-                    android:textColor="@color/text_accent" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- Personal Information Heading -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:layout_marginBottom="@dimen/space_md"
-            android:text="PERSONAL INFORMATION"
-            android:textAppearance="@style/TextAppearance.MenuApp.Overline" />
-
-        <!-- Personal Information Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_profile_card"
-            android:elevation="2dp"
-            android:orientation="vertical"
-            android:padding="@dimen/space_lg">
-
-            <!-- Full Name -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Full Name"
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-            <TextView
-                android:id="@+id/tvNameValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="Not added"
-                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="@dimen/space_lg"
-                android:layout_marginBottom="@dimen/space_lg"
-                android:background="@color/outline_soft" />
-
-            <!-- Email -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Email Address"
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-            <TextView
-                android:id="@+id/tvEmailValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="Not available"
-                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="@dimen/space_lg"
-                android:layout_marginBottom="@dimen/space_lg"
-                android:background="@color/outline_soft" />
-
-            <!-- Phone -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Phone Number"
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-            <TextView
-                android:id="@+id/tvPhoneValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="Not added"
-                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-        </LinearLayout>
-
-        <!-- Account Security Heading -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:layout_marginBottom="@dimen/space_md"
-            android:text="ACCOUNT SECURITY"
-            android:textAppearance="@style/TextAppearance.MenuApp.Overline" />
-
-        <!-- Account Security Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_profile_card"
-            android:elevation="2dp"
-            android:orientation="vertical"
-            android:padding="@dimen/space_lg">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Email Verification"
-                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-            <TextView
-                android:id="@+id/tvVerificationStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:background="@drawable/bg_chip_status"
-                android:paddingStart="@dimen/space_md"
-                android:paddingEnd="@dimen/space_md"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_sm"
-                android:text="Not verified"
-                android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
-                android:textColor="@color/text_accent" />
-
-            <TextView
-                android:id="@+id/tvVerificationDescription"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:text="Your email verification status will appear here."
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-        </LinearLayout>
-
-        <!-- Account Details Heading -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:layout_marginBottom="@dimen/space_md"
-            android:text="ACCOUNT DETAILS"
-            android:textAppearance="@style/TextAppearance.MenuApp.Overline" />
-
-        <!-- Account Details Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_profile_card"
-            android:elevation="2dp"
-            android:orientation="vertical"
-            android:padding="@dimen/space_lg">
-
-            <!-- Sign-in Method -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Sign-in Method"
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-            <TextView
-                android:id="@+id/tvProviderValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="Not available"
-                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="@dimen/space_lg"
-                android:layout_marginBottom="@dimen/space_lg"
-                android:background="@color/outline_soft" />
-
-            <!-- Member Since -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Member Since"
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-            <TextView
-                android:id="@+id/tvMemberSinceValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="Not available"
-                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
-
-        </LinearLayout>
-
-        <!-- Footer Information -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:layout_marginBottom="@dimen/space_xl"
-            android:gravity="center"
-            android:text="Keep your account information up to date for a smoother ordering experience."
-            android:lineSpacingExtra="3dp"
-            android:textAppearance="@style/TextAppearance.MenuApp.Caption" />
-
+            android:text="@string/profile_title"
+            android:textAppearance="@style/TextAppearance.MenuApp.Title"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_marginEnd="56dp"
+            android:layout_weight="1"
+            android:gravity="center" />
     </LinearLayout>
 
-</ScrollView>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:id="@+id/sheet"
+        android:layout_weight="1"
+        android:background="@drawable/bg_sheet_top">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:id="@+id/scrollContent"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.MenuApp.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_lg">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:id="@+id/profileHeader"
+                            android:gravity="center_vertical">
+
+                            <ImageView
+                                android:layout_width="64dp"
+                                android:layout_height="64dp"
+                                android:background="@drawable/profile_icon_bg"
+                                android:importantForAccessibility="no"
+                                android:padding="@dimen/space_lg"
+                                android:src="@drawable/ic_profile"
+                                app:tint="@color/on_gold" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:id="@+id/profileHeaderText"
+                                android:layout_marginStart="@dimen/space_lg"
+                                android:layout_weight="1">
+
+                                <TextView
+                                    android:id="@+id/tvProfileName"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.MenuApp.Title"
+                                    tools:text="Test Customer" />
+
+                                <TextView
+                                    android:id="@+id/tvProfileEmail"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_xs"
+                                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                                    android:textColor="@color/text_secondary"
+                                    tools:text="you@example.com" />
+
+                                <TextView
+                                    android:id="@+id/tvVerificationStatus"
+                                    style="@style/Widget.MenuApp.StatusLabel"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_sm"
+                                    tools:text="Email verified" />
+
+                                <TextView
+                                    android:id="@+id/tvVerificationDescription"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_sm"
+                                    android:text="@string/profile_verify_hint"
+                                    android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                                    android:textColor="@color/text_secondary"
+                                    android:visibility="gone" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.MenuApp.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_lg">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/profile_account"
+                            android:textAppearance="@style/TextAppearance.MenuApp.Section" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:id="@+id/phoneRow">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_lg"
+                                android:text="@string/profile_phone"
+                                android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/tvPhoneValue"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_xs"
+                                android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+
+                            <View
+                                style="@style/Widget.MenuApp.Divider"
+                                android:layout_marginTop="@dimen/space_lg" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_lg"
+                            android:text="@string/profile_sign_in_method"
+                            android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                            android:textColor="@color/text_secondary" />
+
+                        <TextView
+                            android:id="@+id/tvProviderValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xs"
+                            android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+
+                        <View
+                            style="@style/Widget.MenuApp.Divider"
+                            android:layout_marginTop="@dimen/space_lg" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_lg"
+                            android:text="@string/profile_member_since"
+                            android:textAppearance="@style/TextAppearance.MenuApp.Body"
+                            android:textColor="@color/text_secondary" />
+
+                        <TextView
+                            android:id="@+id/tvMemberSinceValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xs"
+                            android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <Button
+                    android:id="@+id/btnOrders"
+                    style="@style/Widget.MenuApp.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xl"
+                    android:text="@string/orders_title" />
+
+                <Button
+                    android:id="@+id/btnLogout"
+                    style="@style/Widget.MenuApp.Button.Danger"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/logout" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
+</LinearLayout>

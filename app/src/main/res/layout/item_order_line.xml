@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One dish of an order: its name, then "2 x Rs. 650" and the line total -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_md"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tvLineName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
+        tools:text="Crispy Beef Burger" />
+
+    <TextView
+        android:id="@+id/tvLineNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.MenuApp.Caption"
+        tools:text="Note: no onions" />
+
+    <com.example.menu_app.views.StackingRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvLineQuantity"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textAppearance="@style/TextAppearance.MenuApp.Body"
+            android:textColor="@color/text_secondary"
+            tools:text="2 x Rs. 650" />
+
+        <TextView
+            android:id="@+id/tvLineTotal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
+            tools:text="Rs. 1,300" />
+    </com.example.menu_app.views.StackingRow>
+</LinearLayout>

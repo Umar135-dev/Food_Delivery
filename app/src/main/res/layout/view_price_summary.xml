@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Subtotal, delivery, tax and total. Used by the cart, checkout, confirmation and order details. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.example.menu_app.views.StackingRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/price_subtotal"
+            android:textAppearance="@style/TextAppearance.MenuApp.Body" />
+
+        <TextView
+            android:id="@+id/tvSubtotalValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
+            tools:text="Rs. 1,300" />
+    </com.example.menu_app.views.StackingRow>
+
+    <com.example.menu_app.views.StackingRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/price_delivery"
+            android:textAppearance="@style/TextAppearance.MenuApp.Body" />
+
+        <TextView
+            android:id="@+id/tvDeliveryValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
+            tools:text="Rs. 1,300" />
+    </com.example.menu_app.views.StackingRow>
+
+    <com.example.menu_app.views.StackingRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/price_tax"
+            android:textAppearance="@style/TextAppearance.MenuApp.Body" />
+
+        <TextView
+            android:id="@+id/tvTaxValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.MenuApp.BodyStrong"
+            tools:text="Rs. 1,300" />
+    </com.example.menu_app.views.StackingRow>
+
+    <View
+        style="@style/Widget.MenuApp.Divider"
+        android:layout_marginTop="@dimen/space_md" />
+
+    <com.example.menu_app.views.StackingRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/price_total"
+            android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+
+        <TextView
+            android:id="@+id/tvTotalValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.MenuApp.Price"
+            tools:text="Rs. 1,300" />
+    </com.example.menu_app.views.StackingRow>
+</LinearLayout>

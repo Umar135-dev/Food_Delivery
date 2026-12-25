@@ -1,6 +1,8 @@
 package com.example.menu_app.utils
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Rect
 import android.text.SpannableString
@@ -17,8 +19,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.example.menu_app.R
+import com.example.menu_app.activities.AuthActivity
+import com.example.menu_app.activities.MainActivity
+import com.example.menu_app.auth.UserManager
 
 /** Edge-to-edge with dark system bar icons: every screen is light, also when the phone is in dark mode. */
 fun ComponentActivity.enableBrandEdgeToEdge() {
@@ -31,11 +37,18 @@ fun ComponentActivity.enableBrandEdgeToEdge() {
 /**
  * Keeps content clear of the system bars and the keyboard. Pass [bottomId] when the bottom of the
  * screen has its own background, so that background continues behind the navigation bar.
+ * With [hideBottomWhenCramped] that bar makes room for the form while the keyboard is open, if a
+ * large display size leaves too little space for both.
  */
-fun ComponentActivity.applySystemBarInsets(rootId: Int = R.id.main, bottomId: Int = rootId) {
+fun ComponentActivity.applySystemBarInsets(
+    rootId: Int = R.id.main,
+    bottomId: Int = rootId,
+    hideBottomWhenCramped: Boolean = false
+) {
     val root = findViewById<View>(rootId) ?: return
     val bottomView = findViewById<View>(bottomId) ?: root
     val bottomPadding = bottomView.paddingBottom
+    var hiddenForKeyboard = false
 
     ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
         val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -46,6 +59,16 @@ fun ComponentActivity.applySystemBarInsets(rootId: Int = R.id.main, bottomId: In
         } else {
             val keyboardOpen = keyboard.bottom > bars.bottom
             v.setPadding(bars.left, bars.top, bars.right, if (keyboardOpen) keyboard.bottom else 0)
+            if (hideBottomWhenCramped) {
+                val cramped = v.height - keyboard.bottom < CRAMPED_DP * v.resources.displayMetrics.density
+                if (keyboardOpen && cramped && bottomView.isVisible) {
+                    bottomView.isVisible = false
+                    hiddenForKeyboard = true
+                } else if (!keyboardOpen && hiddenForKeyboard) {
+                    bottomView.isVisible = true
+                    hiddenForKeyboard = false
+                }
+            }
             bottomView.updatePadding(
                 bottom = bottomPadding + if (keyboardOpen) 0 else bars.bottom
             )
@@ -95,4 +118,24 @@ fun Context.showLogoutDialog(onConfirm: () -> Unit) {
     )
 }
 
+/** Returns to the open Home screen, closing the screens above it. */
+fun Activity.openHome() {
+    startActivity(
+        Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    )
+    finish()
+}
+
+/** Asks for confirmation, signs out and opens Login with every other screen closed. */
+fun Activity.confirmLogout() = showLogoutDialog {
+    UserManager.logout()
+    startActivity(
+        Intent(this, AuthActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    )
+    finish()
+}
+
+private const val CRAMPED_DP = 440
 private val LIGHT_BAR_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)

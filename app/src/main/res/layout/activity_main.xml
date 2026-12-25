@@ -30,7 +30,7 @@
                 android:id="@+id/textViewTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Menu"
+                android:text="@string/home_menu_title"
                 android:textColor="@color/text_accent"
                 android:textAppearance="@style/TextAppearance.MenuApp.Display" />
 
@@ -39,7 +39,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="What would you like today?"
+                android:text="@string/home_menu_subtitle"
                 android:textAppearance="@style/TextAppearance.MenuApp.Body"
                 android:textColor="@color/text_secondary" />
         </LinearLayout>
@@ -55,7 +55,7 @@
                 android:layout_height="@dimen/touch_target"
                 android:layout_gravity="center"
                 android:clickable="true"
-                android:contentDescription="View Cart"
+                android:contentDescription="@string/home_cart"
                 android:focusable="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:padding="10dp"
@@ -87,7 +87,7 @@
             android:layout_marginStart="4dp"
             android:background="@drawable/profile_icon_bg"
             android:clickable="true"
-            android:contentDescription="Profile"
+            android:contentDescription="@string/home_account"
             android:focusable="true"
             android:padding="10dp"
             android:src="@drawable/ic_profile"

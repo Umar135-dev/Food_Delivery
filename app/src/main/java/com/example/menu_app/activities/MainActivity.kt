@@ -21,7 +21,7 @@ import com.example.menu_app.fragments.About
 import com.example.menu_app.fragments.FoodFragment
 import com.example.menu_app.fragments.Drinks
 import com.example.menu_app.utils.enableBrandEdgeToEdge
-import com.example.menu_app.utils.showLogoutDialog
+import com.example.menu_app.utils.confirmLogout
 
 class MainActivity : AppCompatActivity() {
 
@@ -100,14 +100,14 @@ class MainActivity : AppCompatActivity() {
 
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_food -> {            // The main food menu; drinks are also available in their own tab.
+                R.id.nav_food -> { // The whole menu; drinks also have their own tab.
                     replaceFragment(FoodFragment())
                     true
                 }
-//                R.id.nav_drinks -> {
-//                    replaceFragment(Drinks())
-//                    true
-//                }
+                R.id.nav_drinks -> {
+                    replaceFragment(Drinks())
+                    true
+                }
                 R.id.navCart -> {
                     startActivity(Intent(this, CartActivity::class.java))
                     false
@@ -133,6 +133,10 @@ class MainActivity : AppCompatActivity() {
                     startActivity(Intent(this, ProfileActivity::class.java))
                     true
                 }
+                R.id.menu_orders -> {
+                    startActivity(Intent(this, OrderHistoryActivity::class.java))
+                    true
+                }
                 R.id.menu_admin -> {
                     startActivity(Intent(this, AdminDashboardActivity::class.java))
                     true
@@ -147,14 +151,10 @@ class MainActivity : AppCompatActivity() {
         popup.show()
     }
 
-    private fun confirmLogout() {
-        showLogoutDialog {
-            UserManager.logout()
-            val intent = Intent(this, AuthActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-            finish()
-        }
+    /** Each tab names itself in the shared header. */
+    fun showHeader(title: CharSequence, subtitle: CharSequence) {
+        binding.textViewTitle.text = title
+        binding.textViewSubtitle.text = subtitle
     }
 
     // Updates the count on the top cart button and the bottom nav badge

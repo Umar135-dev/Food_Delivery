@@ -160,7 +160,7 @@ class FloatingPillNav @JvmOverloads constructor(
         addView(
             root,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                setMargins(dp(2), dp(6), dp(2), dp(6))
+                setMargins(0, dp(6), 0, dp(6))
             }
         )
         entries.add(Entry(item, root, circle, icon, label, badge))

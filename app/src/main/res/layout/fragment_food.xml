@@ -15,28 +15,24 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Search pill -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.MenuApp.Card"
-            android:id="@+id/searchCard"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MenuApp.TextInputLayout.Pill"
+            android:id="@+id/searchLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="52dp">
+            app:endIconMode="clear_text"
+            app:hintEnabled="false"
+            app:startIconDrawable="@drawable/ic_search_24">
 
-            <androidx.appcompat.widget.SearchView
-                android:id="@+id/searchView"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etSearch"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:background="@android:color/transparent"
-                android:paddingStart="@dimen/space_xs"
-                android:paddingEnd="@dimen/space_xs"
-                app:closeIcon="@android:drawable/ic_menu_close_clear_cancel"
-                app:iconifiedByDefault="false"
-                app:queryBackground="@android:color/transparent"
-                app:queryHint="Search food or drinks..."
-                app:searchIcon="@android:drawable/ic_search_category_default"
-                app:submitBackground="@android:color/transparent" />
-        </com.google.android.material.card.MaterialCardView>
+                android:layout_height="wrap_content"
+                android:hint="@string/menu_search_all"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLength="100" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Promo banner -->
         <com.google.android.material.card.MaterialCardView
@@ -57,13 +53,12 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    >
+                    android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="FREE DELIVERY"
+                        android:text="@string/home_promo_overline"
                         android:textAppearance="@style/TextAppearance.MenuApp.Section"
                         android:textColor="@color/text_accent" />
 
@@ -71,15 +66,15 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
-                        android:text="On orders above 2000"
+                        android:text="@string/home_promo_title"
                         android:textAppearance="@style/TextAppearance.MenuApp.Title" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Hot, fresh and at your door fast"
-                        android:textAppearance="@style/TextAppearance.MenuApp.BodyLarge"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:text="@string/home_promo_message"
+                        android:textAppearance="@style/TextAppearance.MenuApp.Body"
                         android:textColor="@color/text_secondary" />
                 </LinearLayout>
             </LinearLayout>
@@ -103,7 +98,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_md"
-                android:text="Popular Items"
+                android:id="@+id/tvSectionTitle"
+                android:text="@string/menu_section_all"
                 android:textAppearance="@style/TextAppearance.MenuApp.Section" />
         </LinearLayout>
 
@@ -133,7 +129,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="All" />
+                    android:text="@string/menu_all" />
 
                 <!-- One chip per Firestore category is added in FoodFragment. -->
             </com.google.android.material.chip.ChipGroup>
@@ -171,44 +167,12 @@
             android:scrollbars="none"
             android:visibility="gone" />
 
-        <!-- Empty state -->
-        <LinearLayout
-            android:id="@+id/layoutEmptyState"
+        <!-- Nothing found, empty menu or loading failure -->
+        <include
+            android:id="@+id/stateView"
+            layout="@layout/view_admin_state"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="48dp"
-            android:paddingBottom="48dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/tvEmptyTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="@string/menu_no_matches_title"
-                android:textAppearance="@style/TextAppearance.MenuApp.Title" />
-
-            <TextView
-                android:id="@+id/tvEmptyMessage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:gravity="center"
-                android:text="@string/menu_no_matches_message"
-                android:textAppearance="@style/TextAppearance.MenuApp.Body"
-                android:textColor="@color/text_secondary" />
-
-            <com.google.android.material.button.MaterialButton
-                style="@style/Widget.MenuApp.Button"
-                android:id="@+id/btnRetryMenu"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:text="@string/menu_retry"
-                android:visibility="gone" />
-        </LinearLayout>
-
+            android:visibility="gone" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

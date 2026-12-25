@@ -7,6 +7,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.menu_app.R
@@ -25,6 +26,7 @@ class FoodAdapter(
         val foodImage: ImageView = itemView.findViewById(R.id.imageViewFood)
         val foodName: TextView = itemView.findViewById(R.id.textViewFoodName)
         val foodDesc: TextView = itemView.findViewById(R.id.textViewFoodDesc)
+        val foodUnavailable: TextView = itemView.findViewById(R.id.textViewUnavailable)
         val foodPrice: TextView = itemView.findViewById(R.id.textViewFoodPrice)
         val btnAddToCart: Button = itemView.findViewById(R.id.btnAddToCart)
 
@@ -52,16 +54,16 @@ class FoodAdapter(
         holder.foodImage.loadMenuImage(currentItem.id, currentItem.imageUrl)
         holder.foodName.text = currentItem.name
         holder.foodDesc.text = currentItem.description
+        holder.foodDesc.isVisible = currentItem.description.isNotBlank()
+        holder.foodUnavailable.isVisible = !currentItem.available
+        holder.foodImage.alpha = if (currentItem.available) 1f else 0.5f
         holder.foodPrice.text = Money.formatRupees(currentItem.price)
 
         // Read the current shared cart quantity for this menu item.
         val currentQty = CartManager.quantityOf(currentItem.id)
 
-        holder.btnAddToCart.isEnabled = currentItem.available
-        holder.btnAddToCart.alpha = if (currentItem.available) 1f else 0.55f
-        holder.btnAddToCart.setText(
-            if (currentItem.available) R.string.menu_add else R.string.menu_unavailable
-        )
+        holder.btnAddToCart.contentDescription =
+            holder.itemView.context.getString(R.string.menu_add_item, currentItem.name)
         holder.btnPlus.isEnabled = currentItem.available && currentQty < currentItem.maxQuantity
 
         if (currentQty > 0) {
@@ -69,7 +71,7 @@ class FoodAdapter(
             holder.layoutCounter.visibility = View.VISIBLE
             holder.tvQuantity.text = currentQty.toString()
         } else {
-            holder.btnAddToCart.visibility = View.VISIBLE
+            holder.btnAddToCart.isVisible = currentItem.available
             holder.layoutCounter.visibility = View.GONE
         }
 

@@ -2,65 +2,59 @@ package com.example.menu_app.activities
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.ImageButton
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.menu_app.R
 import com.example.menu_app.adapters.CartAdapter
 import com.example.menu_app.data.CartManager
 import com.example.menu_app.data.OrderTotals
+import com.example.menu_app.databinding.ActivityCartBinding
 import com.example.menu_app.repository.MenuRepository
 import com.example.menu_app.repository.OrderRepository
 import com.example.menu_app.utils.Money
-import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.example.menu_app.utils.PriceEstimator
 import com.example.menu_app.utils.applySystemBarInsets
+import com.example.menu_app.utils.enableBrandEdgeToEdge
+import com.example.menu_app.utils.openHome
+import com.example.menu_app.utils.show
+import com.example.menu_app.utils.showMessage
 
 class CartActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityCartBinding
     private val menuRepository = MenuRepository()
     private val orderRepository = OrderRepository()
     private lateinit var adapter: CartAdapter
 
-    private lateinit var tvEmptyCart: TextView
-    private lateinit var tvSubtotal: TextView
-    private lateinit var tvDelivery: TextView
-    private lateinit var tvTax: TextView
-    private lateinit var tvTotal: TextView
-    private lateinit var btnCheckout: Button
+    /** Counts price requests, so a slow answer for an older cart is ignored. */
+    private var quoteNumber = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableBrandEdgeToEdge()
-        setContentView(R.layout.activity_cart)
-        applySystemBarInsets(bottomId = R.id.summaryBox)
+        binding = ActivityCartBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets(bottomId = R.id.bottomBar)
         CartManager.init(applicationContext)
 
-        tvEmptyCart = findViewById(R.id.tvEmptyCart)
-        tvSubtotal = findViewById(R.id.tvSubtotalValue)
-        tvDelivery = findViewById(R.id.tvDeliveryValue)
-        tvTax = findViewById(R.id.tvTaxValue)
-        tvTotal = findViewById(R.id.tvTotalValue)
-        btnCheckout = findViewById(R.id.btnCheckout)
-
-        findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener { finish() }
 
         adapter = CartAdapter(
             onPlus = { item ->
                 if (item.quantity >= item.maxQuantity) {
-                    Toast.makeText(this, "Maximum ${item.maxQuantity} per order", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this, getString(R.string.max_per_order, item.maxQuantity), Toast.LENGTH_SHORT
+                    ).show()
                 } else {
                     CartManager.setQuantity(item.menuItemId, item.quantity + 1)
                     refresh()
                 }
             },
             onMinus = { item ->
-                if (item.quantity > 1) CartManager.setQuantity(item.menuItemId, item.quantity - 1)
-                else CartManager.remove(item.menuItemId)
+                CartManager.removeOne(item.menuItemId)
                 refresh()
             },
             onDelete = { item ->
@@ -68,18 +62,14 @@ class CartActivity : AppCompatActivity() {
                 refresh()
             }
         )
-        val rv = findViewById<RecyclerView>(R.id.rvCart)
-        rv.layoutManager = LinearLayoutManager(this)
-        rv.adapter = adapter
+        binding.rvCart.layoutManager = LinearLayoutManager(this)
+        binding.rvCart.adapter = adapter
 
-        btnCheckout.setOnClickListener {
-            val items = CartManager.getItems()
-            when {
-                items.none { it.available } ->
-                    Toast.makeText(this, "Your cart is empty", Toast.LENGTH_SHORT).show()
-                items.any { !it.available } ->
-                    Toast.makeText(this, "Remove unavailable items first", Toast.LENGTH_LONG).show()
-                else -> startActivity(Intent(this, CheckoutActivity::class.java))
+        binding.btnCheckout.setOnClickListener {
+            if (CartManager.getItems().any { !it.available }) {
+                Toast.makeText(this, R.string.cart_remove_unavailable, Toast.LENGTH_LONG).show()
+            } else {
+                startActivity(Intent(this, CheckoutActivity::class.java))
             }
         }
     }
@@ -90,46 +80,64 @@ class CartActivity : AppCompatActivity() {
         val ids = CartManager.getItems().map { it.menuItemId }
         if (ids.isEmpty()) return
         menuRepository.getItems(ids) { result ->
+            if (isDestroyed) return@getItems
             result.onSuccess { menu ->
-                val missing = ids.filter { it !in menu.keys }
-                if (missing.isNotEmpty()) {
-                    Toast.makeText(
-                        this,
-                        "Not found in Firestore 'menu': ${missing.joinToString()}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
                 CartManager.updateFromMenu(menu)
                 refresh()
             }.onFailure {
-                Toast.makeText(this, "Menu load failed: ${it.message}", Toast.LENGTH_LONG).show()
+                val message = getString(R.string.cart_menu_failed, OrderRepository.describe(it))
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             }
         }
     }
 
     private fun refresh() {
         val items = CartManager.getItems()
-        adapter.submitList(items)
-        tvEmptyCart.visibility = if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
-        btnCheckout.isEnabled = items.any { it.available }
-        btnCheckout.alpha = if (btnCheckout.isEnabled) 1f else 0.5f
+        val available = items.filter { it.available }
+        val quote = ++quoteNumber
 
+        adapter.submitList(items)
+        binding.scrollContent.isVisible = items.isNotEmpty()
+        binding.bottomBar.isVisible = items.isNotEmpty()
+        binding.stateView.root.isVisible = false
+        if (items.isEmpty()) {
+            binding.stateView.showMessage(
+                R.string.cart_empty_title, getString(R.string.cart_empty_message), R.string.browse_menu
+            ) { openHome() }
+            return
+        }
+
+        binding.btnCheckout.isEnabled = available.isNotEmpty()
         showTotals(PriceEstimator.estimate(items))
 
-        val available = items.filter { it.available }
-        if (available.isNotEmpty()) {
-            orderRepository.quote(available) { result ->
-                result.onSuccess { showTotals(it.totals) }
-                    .onFailure {
-                        Toast.makeText(this, OrderRepository.describe(it), Toast.LENGTH_LONG).show()
-                    }
+        if (available.size < items.size) {
+            showNote(getString(R.string.cart_remove_unavailable), isError = true)
+        } else {
+            showNote(getString(R.string.price_checking))
+        }
+        if (available.isEmpty()) return
+
+        orderRepository.quote(available) { result ->
+            if (isDestroyed || quote != quoteNumber) return@quote
+            result.onSuccess {
+                showTotals(it.totals)
+                if (available.size == items.size) showNote(null)
+            }.onFailure {
+                showNote(getString(R.string.price_not_confirmed, OrderRepository.describe(it)), isError = true)
             }
         }
     }
-    private fun showTotals(t: OrderTotals) {
-        tvSubtotal.text = Money.format(t.subtotalCents)
-        tvDelivery.text = Money.format(t.deliveryCents)
-        tvTax.text = Money.format(t.taxCents)
-        tvTotal.text = Money.format(t.totalCents)
+
+    private fun showTotals(totals: OrderTotals) {
+        binding.priceSummary.show(totals)
+        binding.tvTotalPinned.text = Money.format(totals.totalCents)
+    }
+
+    private fun showNote(text: String?, isError: Boolean = false) {
+        binding.tvPriceNote.isVisible = text != null
+        binding.tvPriceNote.text = text
+        binding.tvPriceNote.setTextColor(
+            ContextCompat.getColor(this, if (isError) R.color.status_error else R.color.text_secondary)
+        )
     }
 }

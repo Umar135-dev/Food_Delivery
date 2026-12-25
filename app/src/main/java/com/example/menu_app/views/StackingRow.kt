@@ -50,6 +50,8 @@ class StackingRow @JvmOverloads constructor(
             val original = originals.getOrPut(child) { Original(params) }
             fixed += original.marginStart + params.marginEnd
 
+            // A text can change without asking for a new layout; its remembered width is then outdated.
+            child.forceLayout()
             if (original.weight > 0f) {
                 child.measure(any, any)
                 weightedCount++

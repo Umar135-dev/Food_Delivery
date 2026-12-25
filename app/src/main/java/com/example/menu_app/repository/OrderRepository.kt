@@ -17,9 +17,13 @@ import com.example.menu_app.utils.PricingRules
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
 import retrofit2.Call
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.Timestamp
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.example.menu_app.network.ApiException
+import com.example.menu_app.data.OrderStatus
 import java.io.IOException
 import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 
 class OrderRepository {
 
@@ -227,7 +231,10 @@ class OrderRepository {
             .orEmpty()
             .mapNotNull { raw -> (raw as? Map<*, *>)?.let(OrderLine::fromMap) }
 
-        val createdAtMillis = getTimestamp("createdAt")
+        // Old records can miss fields or hold another type; one of them must not hide the others.
+        fun text(field: String): String = (get(field) as? String).orEmpty()
+
+        val createdAtMillis = (get("createdAt") as? Timestamp)
             ?.toDate()?.time ?: 0L
 
         // Read the immutable per-order snapshot first. The legacy "address" field
@@ -247,8 +254,8 @@ class OrderRepository {
                     null
                 } else {
                     Address(
-                        fullName = getString("fullName").orEmpty(),
-                        phone = getString("phone").orEmpty(),
+                        fullName = text("fullName"),
+                        phone = text("phone"),
                         formattedAddress = text,
                         roadArea = text
                     )
@@ -259,16 +266,16 @@ class OrderRepository {
 
         return OrderSummary(
             orderId = id,
-            status = getString("status") ?: "placed",
+            status = text("status").ifBlank { OrderStatus.PLACED },
             createdAtMillis = createdAtMillis,
             items = lines,
-            totals = parseTotals(get("totals")),
+            totals = runCatching { parseTotals(get("totals")) }.getOrNull(),
             address = orderAddress,
             deliveryInstructions =
-                getString("deliveryInstructions").orEmpty(),
+                text("deliveryInstructions"),
             orderNotes =
-                getString("orderNotes").orEmpty(),
-            displayOrderId = getString("displayOrderId").orEmpty()
+                text("orderNotes"),
+            displayOrderId = text("displayOrderId")
         )
     }
 
@@ -282,20 +289,30 @@ class OrderRepository {
 
             return when (t) {
 
+                is ApiException ->
+                    t.serverMessage.ifBlank {
+                        "The server could not complete this (HTTP ${t.code}). Please try again."
+                    }
+
                 is SocketTimeoutException ->
-                    "The checkout server took too long to respond. Please try again."
+                    "The server took too long to respond. Please try again."
 
-                is UnknownHostException ->
-                    "Cannot find the checkout server. Check your internet connection."
+                is IOException, is FirebaseNetworkException ->
+                    "Could not reach the server. Check your internet connection."
 
-                is IOException ->
-                    t.localizedMessage
-                        ?: "A network error occurred. Please try again."
+                is FirebaseFirestoreException ->
+                    if (t.code == FirebaseFirestoreException.Code.UNAVAILABLE) {
+                        "Check your internet connection and try again."
+                    } else {
+                        "Something went wrong. Please try again."
+                    }
+
+                // Written by this app, for example "This item is no longer on the menu."
+                is IllegalStateException ->
+                    t.message ?: "Something went wrong. Please try again."
 
                 else ->
-                    t.localizedMessage
-                        ?: t.message
-                        ?: "Something went wrong."
+                    "Something went wrong. Please try again."
             }
         }
     }

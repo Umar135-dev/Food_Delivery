@@ -2,136 +2,142 @@ package com.example.menu_app.activities
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.ImageButton
-import android.widget.ProgressBar
-import android.widget.TextView
 import android.widget.Toast
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.menu_app.R
 import com.example.menu_app.adapters.OrderAdapter
 import com.example.menu_app.data.CartManager
-import com.example.menu_app.data.OrderStatus
 import com.example.menu_app.data.OrderSummary
+import com.example.menu_app.databinding.ActivityOrderHistoryBinding
+import com.example.menu_app.databinding.DialogOrderDetailBinding
 import com.example.menu_app.repository.MenuRepository
 import com.example.menu_app.repository.OrderRepository
-import com.example.menu_app.utils.Money
-import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.example.menu_app.utils.applySystemBarInsets
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.example.menu_app.utils.enableBrandEdgeToEdge
+import com.example.menu_app.utils.formatOrderDate
+import com.example.menu_app.utils.openHome
+import com.example.menu_app.utils.show
+import com.example.menu_app.utils.showLoading
+import com.example.menu_app.utils.showMessage
+import com.example.menu_app.utils.showOrderLines
+import com.example.menu_app.utils.showOrderStatus
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class OrderHistoryActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityOrderHistoryBinding
     private val orderRepository = OrderRepository()
     private val menuRepository = MenuRepository()
     private lateinit var adapter: OrderAdapter
-    private lateinit var progress: ProgressBar
-    private lateinit var tvNoOrders: TextView
+    private var reordering = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableBrandEdgeToEdge()
-        setContentView(R.layout.activity_order_history)
-        applySystemBarInsets(bottomId = R.id.sheet)
+        binding = ActivityOrderHistoryBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets(bottomId = R.id.rvOrders)
         CartManager.init(applicationContext)
 
-        progress = findViewById(R.id.progressOrders)
-        tvNoOrders = findViewById(R.id.tvNoOrders)
-        findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener { finish() }
 
         adapter = OrderAdapter(onView = { showDetails(it) }) { reorder(it) }
-        findViewById<RecyclerView>(R.id.rvOrders).apply {
-            layoutManager = LinearLayoutManager(this@OrderHistoryActivity)
-            adapter = this@OrderHistoryActivity.adapter
-        }
+        binding.rvOrders.layoutManager = LinearLayoutManager(this)
+        binding.rvOrders.adapter = adapter
+    }
 
+    /** Also runs when the customer comes back, so a changed status is shown. */
+    override fun onStart() {
+        super.onStart()
         loadOrders()
     }
 
     private fun loadOrders() {
-        progress.visibility = View.VISIBLE
-        tvNoOrders.visibility = View.GONE
+        if (adapter.itemCount == 0) binding.stateView.showLoading()
         orderRepository.getOrders { result ->
-            progress.visibility = View.GONE
+            if (isDestroyed) return@getOrders
             result.onSuccess { orders ->
                 adapter.submitList(orders)
-                tvNoOrders.visibility = if (orders.isEmpty()) View.VISIBLE else View.GONE
+                binding.stateView.root.isVisible = false
+                if (orders.isEmpty()) {
+                    binding.stateView.showMessage(
+                        R.string.orders_empty_title,
+                        getString(R.string.orders_empty_message),
+                        R.string.browse_menu
+                    ) { openHome() }
+                }
             }.onFailure {
-                Toast.makeText(this, OrderRepository.describe(it), Toast.LENGTH_LONG).show()
+                val message = OrderRepository.describe(it)
+                if (adapter.itemCount > 0) {
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                } else {
+                    binding.stateView.showMessage(
+                        R.string.orders_error_title, message, R.string.menu_retry
+                    ) { loadOrders() }
+                }
             }
         }
     }
 
     /** Shows the saved snapshot, exactly as it was when the order was placed. */
     private fun showDetails(order: OrderSummary) {
-        val date = if (order.createdAtMillis > 0)
-            SimpleDateFormat("dd MMM yyyy, h:mm a", Locale.getDefault()).format(Date(order.createdAtMillis))
-        else ""
+        val view = DialogOrderDetailBinding.inflate(layoutInflater)
 
-        val text = buildString {
-            appendLine("Placed: $date")
-            appendLine("Status: ${OrderStatus.label(order.status)}")
-            appendLine()
-            order.items.forEach { line ->
-                appendLine("${line.quantity} x ${line.name}   ${Money.format(line.lineTotalCents).replace(' ', '\u00A0')}")
-                if (line.note.isNotBlank()) appendLine("   Note: ${line.note}")
-            }
-            appendLine()
-            appendLine("Subtotal: ${Money.format(order.totals.subtotalCents)}")
-            appendLine("Delivery: ${Money.format(order.totals.deliveryCents)}")
-            appendLine("Tax: ${Money.format(order.totals.taxCents)}")
-            appendLine("Total: ${Money.format(order.totals.totalCents)}")
-            appendLine()
-            appendLine("Delivery address:")
-            val savedOrderAddress = order.address
-            if (savedOrderAddress != null && savedOrderAddress.summary().isNotBlank()) {
-                if (savedOrderAddress.fullName.isNotBlank()) {
-                    appendLine("Name: ${savedOrderAddress.fullName}")
-                }
-                if (savedOrderAddress.phone.isNotBlank()) {
-                    appendLine("Phone: ${savedOrderAddress.phone}")
-                }
-                appendLine(savedOrderAddress.summary())
-            } else {
-                appendLine("Address was not saved in this order record.")
-            }
-            if (order.deliveryInstructions.isNotBlank()) appendLine("Instructions: ${order.deliveryInstructions}")
-            if (order.orderNotes.isNotBlank()) appendLine("Order notes: ${order.orderNotes}")
-        }
+        view.tvDetailDate.text = formatOrderDate(order.createdAtMillis)
+        view.tvDetailStatus.showOrderStatus(order.status)
+        view.listItems.showOrderLines(order.items)
+        view.tvNoItems.isVisible = order.items.isEmpty()
+        view.priceSummary.root.isVisible = order.totals != null
+        order.totals?.let { view.priceSummary.show(it) }
+
+        val address = order.address?.takeIf { it.summary().isNotBlank() }
+        view.tvDetailAddress.text = address
+            ?.let { listOf(it.fullName, it.phone, it.summary()) }
+            ?.filter { it.isNotBlank() }
+            ?.joinToString("\n")
+            ?: getString(R.string.orders_no_address)
+
+        val notes = listOfNotNull(
+            order.deliveryInstructions.takeIf { it.isNotBlank() }
+                ?.let { getString(R.string.orders_instructions, it) },
+            order.orderNotes.takeIf { it.isNotBlank() }
+                ?.let { getString(R.string.orders_order_notes, it) }
+        )
+        view.tvDetailNotes.isVisible = notes.isNotEmpty()
+        view.tvDetailNotes.text = notes.joinToString("\n")
 
         MaterialAlertDialogBuilder(this)
-            .setTitle("Order #${order.displayNumber}")
-            .setMessage(text.trim())
-            .setPositiveButton("Close", null)
+            .setTitle(getString(R.string.orders_dialog_title, order.displayNumber))
+            .setView(view.root)
+            .setPositiveButton(R.string.orders_close, null)
             .show()
     }
 
     /** Copies the old items into the cart using TODAY's prices and availability. */
     private fun reorder(order: OrderSummary) {
-        val ids = order.items.map { it.menuItemId }
-        menuRepository.getItems(ids) { result ->
+        // A second tap would add everything twice.
+        if (reordering) return
+        reordering = true
+
+        val lines = order.items.filter { it.menuItemId.isNotBlank() && it.quantity > 0 }
+        menuRepository.getItems(lines.map { it.menuItemId }) { result ->
+            reordering = false
+            if (isDestroyed) return@getItems
             result.onSuccess { menu ->
-                var added = 0
-                var skipped = 0
-                order.items.forEach { line ->
-                    val fresh = menu[line.menuItemId]
-                    if ((fresh != null) && fresh.available) {
-                        CartManager.add(fresh, line.quantity, line.note)
-                        added++
-                    } else {
-                        skipped++
-                    }
-                }
-                if (added == 0) {
-                    Toast.makeText(this, "None of these items are available right now", Toast.LENGTH_LONG).show()
+                val available = lines.filter { menu[it.menuItemId]?.available == true }
+                available.forEach { CartManager.add(menu.getValue(it.menuItemId), it.quantity, it.note) }
+
+                val skipped = order.items.size - available.size
+                if (available.isEmpty()) {
+                    Toast.makeText(this, R.string.orders_none_available, Toast.LENGTH_LONG).show()
                 } else {
                     if (skipped > 0) {
-                        Toast.makeText(this, "$skipped item(s) are no longer available", Toast.LENGTH_LONG).show()
+                        val message = resources.getQuantityString(
+                            R.plurals.orders_some_unavailable, skipped, skipped
+                        )
+                        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                     }
                     startActivity(Intent(this, CartActivity::class.java))
                 }

@@ -6,13 +6,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import com.example.menu_app.BuildConfig
 import com.example.menu_app.R
-import com.example.menu_app.utils.showLogoutDialog
-import com.example.menu_app.activities.AuthActivity
+import com.example.menu_app.activities.MainActivity
 import com.example.menu_app.activities.OrderHistoryActivity
-import com.example.menu_app.auth.UserManager
 import com.example.menu_app.databinding.FragmentAboutBinding
 
+/** What the app does and where to get help. Account details and logout are on the Profile screen. */
 class About : Fragment() {
 
     private var _binding: FragmentAboutBinding? = null
@@ -23,105 +23,24 @@ class About : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-
-        _binding = FragmentAboutBinding.inflate(
-            inflater,
-            container,
-            false
-        )
-
+        _binding = FragmentAboutBinding.inflate(inflater, container, false)
         return binding.root
     }
 
-    override fun onViewCreated(
-        view: View,
-        savedInstanceState: Bundle?
-    ) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        // Load the signed-in user's information.
-        loadUserInformation()
-
-        // Open order history.
         binding.btnOrderHistory.setOnClickListener {
-
-            startActivity(
-                Intent(
-                    requireContext(),
-                    OrderHistoryActivity::class.java
-                )
-            )
+            startActivity(Intent(requireContext(), OrderHistoryActivity::class.java))
         }
-
-        // Logout confirmation.
-        binding.btnLogout.setOnClickListener {
-            confirmLogout()
-        }
-
-        // Set legal information.
-        binding.txtPrivacyPolicy.text =
-            getString(R.string.about_legal)
+        binding.tvVersion.text = getString(R.string.about_version, BuildConfig.VERSION_NAME)
     }
 
-    // ------------------------------------------------------------
-    // User information
-    // ------------------------------------------------------------
-
-    private fun loadUserInformation() {
-
-        val user = UserManager.currentUser
-
-        val email = user?.email.orEmpty()
-
-        // Prefer the actual Firebase display name.
-        // Use the email prefix if no display name is available.
-        val displayName = user?.displayName
-            ?.takeIf { it.isNotBlank() }
-            ?: email.substringBefore("@")
-                .takeIf { it.isNotBlank() }
-                ?.replaceFirstChar { it.uppercase() }
-            ?: "Menu_App Member"
-
-        binding.tvProfileName.text = displayName
-
-        binding.tvProfileEmail.text = email.ifBlank {
-            "Welcome to Menu_App"
-        }
-
-        // Display the first letter of the user's name.
-        binding.tvAvatarLetter.text =
-            displayName.firstOrNull()
-                ?.uppercaseChar()
-                ?.toString()
-                ?: "M"
+    override fun onResume() {
+        super.onResume()
+        (activity as? MainActivity)?.showHeader(
+            getString(R.string.home_about_title), getString(R.string.home_about_subtitle)
+        )
     }
-
-    // ------------------------------------------------------------
-    // Logout confirmation dialog
-    // ------------------------------------------------------------
-
-    private fun confirmLogout() {
-
-        requireContext().showLogoutDialog {
-
-            UserManager.logout()
-
-            val intent = Intent(
-                requireContext(),
-                AuthActivity::class.java
-            ).apply {
-
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-            }
-
-            startActivity(intent)
-        }
-    }
-
-    // ------------------------------------------------------------
-    // Fragment cleanup
-    // ------------------------------------------------------------
 
     override fun onDestroyView() {
         super.onDestroyView()

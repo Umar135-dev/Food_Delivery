@@ -18,7 +18,7 @@
             android:layout_height="@dimen/thumbnail_size"
             android:importantForAccessibility="no"
             android:scaleType="centerCrop"
-            android:src="@drawable/crispy_beef_burger"
+            android:src="@drawable/ic_food_placeholder"
             app:shapeAppearance="@style/ShapeAppearance.MenuApp.Thumbnail" />
 
         <LinearLayout
@@ -46,6 +46,17 @@
                 android:text="Short description of the dish goes right here."
                 android:textAppearance="@style/TextAppearance.MenuApp.Body"
                 android:textColor="@color/text_secondary" />
+
+            <TextView
+                android:id="@+id/textViewUnavailable"
+                style="@style/Widget.MenuApp.StatusLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:backgroundTint="@color/surface_error"
+                android:text="@string/menu_unavailable"
+                android:textColor="@color/status_error"
+                android:visibility="gone" />
 
             <com.example.menu_app.views.StackingRow
                 android:layout_width="match_parent"

@@ -134,6 +134,15 @@ data class OrderLine(
     val lineTotalCents: Long,
     val note: String
 ) {
+    constructor(item: CartItem) : this(
+        menuItemId = item.menuItemId,
+        name = item.name,
+        quantity = item.quantity,
+        unitPriceCents = Money.toCents(item.unitPrice),
+        lineTotalCents = item.lineTotalCents,
+        note = item.note
+    )
+
     companion object {
         /** Reads one line of the snapshot saved with an order. */
         fun fromMap(map: Map<*, *>) = OrderLine(
@@ -150,10 +159,11 @@ data class OrderLine(
 /** Order statuses written by the server (functions/admin/orders.js). */
 object OrderStatus {
     const val PLACED = "placed"
+    const val DELIVERED = "delivered"
     const val CANCELLED = "cancelled"
 
     val ALL = listOf(
-        PLACED, "confirmed", "preparing", "out_for_delivery", "delivered", CANCELLED
+        PLACED, "confirmed", "preparing", "out_for_delivery", DELIVERED, CANCELLED
     )
 
     /** "out_for_delivery" -> "Out for delivery" */
@@ -167,7 +177,8 @@ data class OrderSummary(
     val status: String,
     val createdAtMillis: Long,
     val items: List<OrderLine>,
-    val totals: OrderTotals,
+    /** Null for an old record that has no saved totals. */
+    val totals: OrderTotals?,
     /** Immutable address submitted with this specific order, never the user's latest profile address. */
     val address: Address?,
     val deliveryInstructions: String,

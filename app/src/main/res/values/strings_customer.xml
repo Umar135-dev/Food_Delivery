@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home: header, promotion and lists -->
+    <string name="home_menu_title">Menu</string>
+    <string name="home_menu_subtitle">What would you like today?</string>
+    <string name="home_menu_subtitle_name">Hi %1$s, what would you like today?</string>
+    <string name="home_drinks_title">Drinks</string>
+    <string name="home_drinks_subtitle">Complete your meal</string>
+    <string name="home_about_title">About</string>
+    <string name="home_about_subtitle">How it works, and help</string>
+    <string name="home_cart">View cart</string>
+    <string name="home_account">Account menu</string>
+    <string name="home_promo_overline">FREE DELIVERY</string>
+    <string name="home_promo_title">On qualifying orders</string>
+    <string name="home_promo_message">Your cart shows the exact delivery charge.</string>
+    <string name="menu_all">All</string>
+    <string name="menu_section_all">Our menu</string>
+    <string name="menu_section_drinks">All drinks</string>
+    <string name="menu_search_all">Search food or drinks</string>
+    <string name="menu_search_drinks">Search drinks</string>
+    <string name="menu_add_item">Add %1$s to cart</string>
+    <string name="menu_clear_search">Show everything</string>
+    <string name="drinks_empty_title">No drinks yet</string>
+
+    <!-- Food details -->
+    <string name="detail_title">Details</string>
+    <string name="detail_description">Description</string>
+    <string name="detail_no_description">No description has been added yet.</string>
+    <string name="detail_rating">Rated %1$s out of 5</string>
+    <string name="detail_quantity">Quantity</string>
+    <string name="detail_in_cart">%1$d already in your cart</string>
+    <string name="detail_note">Note (optional)</string>
+    <string name="detail_note_hint">For example: no onions</string>
+    <string name="detail_total">Total</string>
+    <string name="detail_add">Add to Cart</string>
+    <string name="detail_buy_now">Buy Now</string>
+    <string name="detail_available">Available</string>
+    <string name="detail_added">Added to cart</string>
+    <string name="detail_error_title">Could not load this item</string>
+    <string name="max_per_order">You can order up to %1$d of this item</string>
+
+    <!-- Prices -->
+    <string name="price_subtotal">Subtotal</string>
+    <string name="price_delivery">Delivery</string>
+    <string name="price_tax">Tax</string>
+    <string name="price_total">Total</string>
+    <string name="price_free">Free</string>
+    <string name="price_each">%1$s each</string>
+    <string name="price_quantity">%1$d x %2$s</string>
+    <string name="price_checking">Estimated. Checking the latest prices…</string>
+    <string name="price_not_confirmed">This total is an estimate. %1$s</string>
+    <string name="price_changed">Some prices have changed. The total here is the latest one.</string>
+    <string name="price_not_saved">Not recorded</string>
+
+    <!-- Cart -->
+    <string name="cart_title">Cart</string>
+    <string name="cart_summary">Order summary</string>
+    <string name="cart_checkout">Checkout</string>
+    <string name="cart_remove_item">Remove %1$s</string>
+    <string name="cart_item_unavailable">Not available right now</string>
+    <string name="cart_remove_unavailable">Remove the unavailable items to continue.</string>
+    <string name="cart_menu_failed">Could not check today\'s prices. %1$s</string>
+    <string name="cart_empty_title">Your cart is empty</string>
+    <string name="cart_empty_message">Add something tasty from the menu.</string>
+    <string name="browse_menu">Browse the menu</string>
+
+    <!-- Checkout -->
+    <string name="checkout_title">Checkout</string>
+    <string name="checkout_saved_hint">We will use this address if you leave the form below empty.</string>
+    <string name="checkout_edit_address">Edit this address</string>
+    <string name="checkout_details">Your details</string>
+    <string name="checkout_name">Full name</string>
+    <string name="checkout_phone">Phone number</string>
+    <string name="checkout_phone_hint">11 digits, e.g. 03001234567</string>
+    <string name="checkout_address_section">Delivery address</string>
+    <string name="checkout_address">Address</string>
+    <string name="checkout_use_location">Use my current location</string>
+    <string name="checkout_locating">Finding your location…</string>
+    <string name="checkout_location_denied">Location permission was not given. Please type your address.</string>
+    <string name="checkout_location_off">Turn on Location, or type your address.</string>
+    <string name="checkout_location_failed">We could not find your location. Please type your address.</string>
+    <string name="checkout_location_no_address">We found your location but not its address. Please type your address.</string>
+    <string name="checkout_name_error">Enter your full name</string>
+    <string name="checkout_phone_error">Enter 11 digits starting with 03, e.g. 03001234567</string>
+    <string name="checkout_address_error">Enter your delivery address</string>
+    <string name="checkout_order_total">Order total</string>
+    <string name="checkout_save_next">Save and Next</string>
+    <string name="checkout_placing">Placing your order…</string>
+    <string name="checkout_not_confirmed">%1$s You can try again safely: the same order will not be placed twice.</string>
+    <string name="checkout_retry_total">Check total again</string>
+
+    <!-- Order confirmation -->
+    <string name="confirm_title">Order placed!</string>
+    <string name="confirm_message">Thank you. We have received your order.</string>
+    <string name="confirm_order_id">Order ID: #%1$s</string>
+    <string name="confirm_no_order_id">Order number unavailable</string>
+    <string name="confirm_items">Your order</string>
+    <string name="confirm_address">Delivering to</string>
+    <string name="confirm_eta">Estimated delivery: about %1$d minutes</string>
+    <string name="confirm_notifications">Confirmation messages</string>
+    <string name="confirm_view_orders">View Orders</string>
+    <string name="confirm_home">Return Home</string>
+
+    <!-- Order history -->
+    <string name="orders_title">My Orders</string>
+    <string name="orders_empty_title">No orders yet</string>
+    <string name="orders_empty_message">Your orders will appear here.</string>
+    <string name="orders_error_title">Could not load your orders</string>
+    <string name="orders_number">#%1$s</string>
+    <string name="orders_dialog_title">Order #%1$s</string>
+    <string name="orders_view">Details</string>
+    <string name="orders_reorder">Reorder</string>
+    <string name="orders_close">Close</string>
+    <string name="orders_unnamed_item">Item</string>
+    <string name="orders_no_items">The items were not saved with this order.</string>
+    <string name="orders_note">Note: %1$s</string>
+    <string name="orders_instructions">Instructions: %1$s</string>
+    <string name="orders_order_notes">Order notes: %1$s</string>
+    <string name="orders_no_address">The address was not saved with this order.</string>
+    <string name="orders_none_available">None of these items are available right now</string>
+    <plurals name="orders_some_unavailable">
+        <item quantity="one">%1$d item is no longer available</item>
+        <item quantity="other">%1$d items are no longer available</item>
+    </plurals>
+
+    <!-- Profile -->
+    <string name="profile_title">My Profile</string>
+    <string name="profile_account">Account details</string>
+    <string name="profile_no_name">Name not added</string>
+    <string name="profile_no_email">No email available</string>
+    <string name="profile_phone">Phone number</string>
+    <string name="profile_sign_in_method">Sign-in method</string>
+    <string name="profile_member_since">Member since</string>
+    <string name="profile_not_available">Not available</string>
+    <string name="profile_verified">Email verified</string>
+    <string name="profile_not_verified">Email not verified</string>
+    <string name="profile_verify_hint">Verify your email address to help secure your account.</string>
+    <string name="profile_provider_password">Email and password</string>
+    <string name="profile_provider_google">Google</string>
+    <string name="profile_provider_phone">Phone</string>
+
+    <!-- About -->
+    <string name="about_headline">Good food. Made easier.</string>
+    <string name="about_intro">Browse the menu, order in a few steps and follow your order, all in one place.</string>
+    <string name="about_steps_title">How ordering works</string>
+    <string name="about_step_1">Browse the menu and choose your favourites.</string>
+    <string name="about_step_2">Review your cart, then enter your delivery address.</string>
+    <string name="about_step_3">Place your order and follow its status in My Orders.</string>
+    <string name="about_points_title">What to expect</string>
+    <string name="about_point_1_title">An up-to-date menu</string>
+    <string name="about_point_1_body">Prices and availability come straight from the restaurant.</string>
+    <string name="about_point_2_title">Clear prices</string>
+    <string name="about_point_2_body">Delivery and tax are shown before you place your order.</string>
+    <string name="about_point_3_title">Your orders, saved</string>
+    <string name="about_point_3_body">Look back at past orders and order them again.</string>
+    <string name="about_help_title">Need help?</string>
+    <string name="about_help_body">Open My Orders to check an order\'s status and find its order number. Have that number ready when you contact the restaurant.</string>
+    <string name="about_version">Version %1$s</string>
+</resources>

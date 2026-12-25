@@ -1,16 +1,18 @@
 package com.example.menu_app.activities
 
+import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
-import android.view.View
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.updateLayoutParams
+import androidx.core.view.isVisible
 import com.example.menu_app.R
 import com.example.menu_app.data.Backend
+import com.example.menu_app.databinding.ActivityProfileBinding
 import com.example.menu_app.utils.applySystemBarInsets
+import com.example.menu_app.utils.confirmLogout
 import com.example.menu_app.utils.enableBrandEdgeToEdge
+import com.example.menu_app.utils.stackForLargeText
 import com.google.firebase.auth.FirebaseUser
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -18,163 +20,64 @@ import java.util.Locale
 
 class ProfileActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityProfileBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableBrandEdgeToEdge()
-        setContentView(R.layout.activity_profile)
-        applySystemBarInsets()
+        binding = ActivityProfileBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets(bottomId = R.id.scrollContent)
 
-        // With very large text the name no longer fits beside the picture, so it goes below it.
-        if (resources.configuration.run { screenWidthDp / fontScale } < 200) {
-            findViewById<LinearLayout>(R.id.profileHeader).orientation = LinearLayout.VERTICAL
-            findViewById<View>(R.id.profileHeaderText).updateLayoutParams<LinearLayout.LayoutParams> {
-                width = LinearLayout.LayoutParams.MATCH_PARENT
-                weight = 0f
-                marginStart = 0
-                topMargin = resources.getDimensionPixelSize(R.dimen.space_md)
-            }
+        binding.profileHeader.stackForLargeText(binding.profileHeaderText)
+
+        showUser(Backend.auth().currentUser)
+
+        binding.btnBack.setOnClickListener { finish() }
+        binding.btnOrders.setOnClickListener {
+            startActivity(Intent(this, OrderHistoryActivity::class.java))
         }
-
-        // Use the same configured Firebase Auth instance as the rest of the app.
-        val user = Backend.auth().currentUser
-
-        // Initialize profile views.
-        val tvProfileName = findViewById<TextView>(R.id.tvProfileName)
-        val tvProfileEmail = findViewById<TextView>(R.id.tvProfileEmail)
-
-        val tvNameValue = findViewById<TextView>(R.id.tvNameValue)
-        val tvEmailValue = findViewById<TextView>(R.id.tvEmailValue)
-        val tvPhoneValue = findViewById<TextView>(R.id.tvPhoneValue)
-
-        val tvVerificationStatus =
-            findViewById<TextView>(R.id.tvVerificationStatus)
-
-        val tvVerificationDescription =
-            findViewById<TextView>(R.id.tvVerificationDescription)
-
-        val tvProviderValue = findViewById<TextView>(R.id.tvProviderValue)
-        val tvMemberSinceValue =
-            findViewById<TextView>(R.id.tvMemberSinceValue)
-
-        // Load Firebase user information.
-        displayUserInformation(
-            user = user,
-            tvProfileName = tvProfileName,
-            tvProfileEmail = tvProfileEmail,
-            tvNameValue = tvNameValue,
-            tvEmailValue = tvEmailValue,
-            tvPhoneValue = tvPhoneValue,
-            tvVerificationStatus = tvVerificationStatus,
-            tvVerificationDescription = tvVerificationDescription,
-            tvProviderValue = tvProviderValue,
-            tvMemberSinceValue = tvMemberSinceValue
-        )
-
-        // Back button.
-        findViewById<View>(R.id.btnBack).setOnClickListener {
-            finish()
-        }
+        binding.btnLogout.setOnClickListener { confirmLogout() }
     }
 
-    private fun displayUserInformation(
-        user: FirebaseUser?,
-        tvProfileName: TextView,
-        tvProfileEmail: TextView,
-        tvNameValue: TextView,
-        tvEmailValue: TextView,
-        tvPhoneValue: TextView,
-        tvVerificationStatus: TextView,
-        tvVerificationDescription: TextView,
-        tvProviderValue: TextView,
-        tvMemberSinceValue: TextView
-    ) {
+    private fun showUser(user: FirebaseUser?) {
+        binding.tvProfileName.text =
+            user?.displayName?.takeIf { it.isNotBlank() } ?: getString(R.string.profile_no_name)
+        binding.tvProfileEmail.text =
+            user?.email?.takeIf { it.isNotBlank() } ?: getString(R.string.profile_no_email)
 
-        // Full name.
-        val name = user?.displayName
-            ?.takeIf { it.isNotBlank() }
-            ?: "Name not added"
+        val verified = user?.isEmailVerified == true
+        binding.tvVerificationStatus.setText(
+            if (verified) R.string.profile_verified else R.string.profile_not_verified
+        )
+        binding.tvVerificationStatus.setTextColor(
+            ContextCompat.getColor(this, if (verified) R.color.status_success else R.color.status_warning)
+        )
+        binding.tvVerificationStatus.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(this, if (verified) R.color.surface_success else R.color.surface_highlight)
+        )
+        binding.tvVerificationDescription.isVisible = !verified
 
-        // Email address.
-        val email = user?.email
-            ?.takeIf { it.isNotBlank() }
-            ?: "No email available"
+        // Only accounts that signed in with a phone number have one.
+        binding.phoneRow.isVisible = !user?.phoneNumber.isNullOrBlank()
+        binding.tvPhoneValue.text = user?.phoneNumber
 
-        // Phone number.
-        val phone = user?.phoneNumber
-            ?.takeIf { it.isNotBlank() }
-            ?: "Not added"
-
-        tvProfileName.text = name
-        tvProfileEmail.text = email
-
-        tvNameValue.text = name
-        tvEmailValue.text = email
-        tvPhoneValue.text = phone
-
-        // Email verification status.
-        when {
-            user == null -> {
-                tvVerificationStatus.text = "Not signed in"
-                tvVerificationStatus.setTextColor(
-                    ContextCompat.getColor(this, R.color.text_secondary)
-                )
-                tvVerificationDescription.text =
-                    "Sign in to view your account verification status."
-            }
-
-            user.isEmailVerified -> {
-                tvVerificationStatus.text = "Verified"
-                tvVerificationStatus.setTextColor(
-                    ContextCompat.getColor(this, R.color.status_success)
-                )
-                tvVerificationDescription.text =
-                    "Your email address has been successfully verified."
-            }
-
-            else -> {
-                tvVerificationStatus.text = "Not verified"
-                tvVerificationStatus.setTextColor(
-                    ContextCompat.getColor(this, R.color.status_warning)
-                )
-                tvVerificationDescription.text =
-                    "Please verify your email address to help secure your account."
-            }
-        }
-
-        // Sign-in provider.
-        val providers = user?.providerData
-            ?.mapNotNull { profile ->
-                when (profile.providerId) {
-                    "password" -> "Email and Password"
-                    "google.com" -> "Google"
-                    "phone" -> "Phone"
-                    "facebook.com" -> "Facebook"
-                    "apple.com" -> "Apple"
+        binding.tvProviderValue.text = user?.providerData.orEmpty()
+            .mapNotNull {
+                when (it.providerId) {
+                    "password" -> getString(R.string.profile_provider_password)
+                    "google.com" -> getString(R.string.profile_provider_google)
+                    "phone" -> getString(R.string.profile_provider_phone)
                     else -> null
                 }
             }
-            ?.distinct()
-            ?.joinToString(", ")
-            ?.takeIf { it.isNotBlank() }
-            ?: "Not available"
+            .distinct()
+            .joinToString(", ")
+            .ifBlank { getString(R.string.profile_not_available) }
 
-        tvProviderValue.text = providers
-
-        // Account creation date.
-        val creationTimestamp = user?.metadata?.creationTimestamp
-
-        val memberSince = if (
-            creationTimestamp != null && creationTimestamp > 0L
-        ) {
-            SimpleDateFormat(
-                "dd MMM yyyy",
-                Locale.getDefault()
-            ).format(Date(creationTimestamp))
-        } else {
-            "Not available"
-        }
-
-        tvMemberSinceValue.text = memberSince
+        val created = user?.metadata?.creationTimestamp ?: 0L
+        binding.tvMemberSinceValue.text =
+            if (created > 0L) SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(created))
+            else getString(R.string.profile_not_available)
     }
 }

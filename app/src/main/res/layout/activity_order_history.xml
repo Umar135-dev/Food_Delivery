@@ -1,78 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface_page"
+    android:orientation="vertical"
     tools:context=".activities.OrderHistoryActivity">
 
-    <ImageButton
-        style="@style/Widget.MenuApp.IconButton.Back"
-        android:id="@+id/btnBack"
-        android:layout_marginStart="@dimen/space_lg"
-        android:layout_marginTop="@dimen/space_lg"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/tvTitle"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="My Orders"
-        app:layout_constraintBottom_toBottomOf="@id/btnBack"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/btnBack"
-        android:textAppearance="@style/TextAppearance.MenuApp.Title" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="@dimen/space_lg">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/sheet"
-        android:layout_width="0dp"
+        <ImageButton
+            android:id="@+id/btnBack"
+            style="@style/Widget.MenuApp.IconButton.Back" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/orders_title"
+            android:textAppearance="@style/TextAppearance.MenuApp.Title"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_marginEnd="56dp"
+            android:layout_weight="1"
+            android:gravity="center" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/space_lg"
-        android:background="@drawable/bg_sheet_top"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnBack">
+        android:id="@+id/sheet"
+        android:layout_weight="1"
+        android:background="@drawable/bg_sheet_top">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvOrders"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:clipToPadding="false"
             android:padding="@dimen/space_lg"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:listitem="@layout/item_order" />
 
-        <TextView
-            android:id="@+id/tvNoOrders"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="You have no orders yet"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:textAppearance="@style/TextAppearance.MenuApp.BodyLarge"
-            android:textColor="@color/text_secondary" />
-
-        <ProgressBar
-            style="@style/Widget.MenuApp.Progress"
-            android:id="@+id/progressOrders"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <include
+            android:id="@+id/stateView"
+            layout="@layout/view_admin_state"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

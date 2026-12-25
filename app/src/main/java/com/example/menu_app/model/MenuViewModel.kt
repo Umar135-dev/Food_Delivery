@@ -16,7 +16,7 @@ sealed interface MenuUiState {
         /** Items matching the current category and search. */
         val items: List<MenuItem>,
         val categories: List<String>,
-        /** True when the restaurant has no items at all, rather than no search matches. */
+        /** True when there is nothing to show at all, rather than no search matches. */
         val menuIsEmpty: Boolean
     ) : MenuUiState
 }
@@ -30,6 +30,9 @@ class MenuViewModel : ViewModel() {
     /** Null until the first successful load. */
     private var menu: List<MenuItem>? = null
     private var searchQuery = ""
+
+    /** The one category this tab shows, or null for the whole menu. */
+    private var section: String? = null
 
     var selectedCategory = MenuCategories.ALL
         private set
@@ -60,6 +63,14 @@ class MenuViewModel : ViewModel() {
         startListening()
     }
 
+    /** Starts a tab with every item of its [section] shown. */
+    fun open(section: String?) {
+        this.section = section
+        selectedCategory = MenuCategories.ALL
+        searchQuery = ""
+        publish()
+    }
+
     fun setSearchQuery(query: String) {
         searchQuery = query
         publish()
@@ -71,7 +82,7 @@ class MenuViewModel : ViewModel() {
     }
 
     private fun publish() {
-        val items = menu ?: return
+        val items = menu?.filter { section == null || it.category == section } ?: return
         val categories = MenuCategories.listFrom(items)
         if (selectedCategory !in categories) selectedCategory = MenuCategories.ALL
 

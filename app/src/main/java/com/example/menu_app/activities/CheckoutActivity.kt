@@ -12,33 +12,33 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.View
-import android.widget.Button
 import android.widget.EditText
-import android.widget.ImageButton
-import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import com.example.menu_app.R
 import com.example.menu_app.data.Address
 import com.example.menu_app.data.CartManager
+import com.example.menu_app.data.OrderLine
+import com.example.menu_app.data.OrderTotals
+import com.example.menu_app.databinding.ActivityCheckoutBinding
+import com.example.menu_app.network.ApiException
 import com.example.menu_app.repository.AddressRepository
 import com.example.menu_app.repository.OrderRepository
 import com.example.menu_app.utils.Money
-import com.example.menu_app.utils.enableBrandEdgeToEdge
 import com.example.menu_app.utils.PriceEstimator
+import com.example.menu_app.utils.applySystemBarInsets
+import com.example.menu_app.utils.enableBrandEdgeToEdge
+import com.example.menu_app.utils.show
+import com.example.menu_app.utils.showOrderLines
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
-import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputLayout
 import java.util.Locale
 import java.util.UUID
 
@@ -60,12 +60,7 @@ class CheckoutActivity : AppCompatActivity() {
         LocationServices.getFusedLocationProviderClient(this)
     }
 
-    private lateinit var etFullName: EditText
-    private lateinit var etPhone: EditText
-    private lateinit var etAddress: EditText
-    private lateinit var tvOrderTotal: TextView
-    private lateinit var btnSaveNext: Button
-    private lateinit var btnUseLocation: MaterialButton
+    private lateinit var binding: ActivityCheckoutBinding
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
@@ -75,51 +70,45 @@ class CheckoutActivity : AppCompatActivity() {
             if (granted) {
                 fetchLocation()
             } else {
-                Toast.makeText(
-                    this,
-                    "Location permission denied. Please type your address.",
-                    Toast.LENGTH_LONG
-                ).show()
+                showLocationMessage(R.string.checkout_location_denied)
             }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableBrandEdgeToEdge()
-        setContentView(R.layout.activity_checkout)
-        applyInsetsWithKeyboard()
+        binding = ActivityCheckoutBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets(bottomId = R.id.bottomBar, hideBottomWhenCramped = true)
         CartManager.init(applicationContext)
 
         savedInstanceState?.getString(STATE_REQUEST_ID)?.let { clientRequestId = it }
 
-        etFullName = findViewById(R.id.etFullName)
-        etPhone = findViewById(R.id.etPhone)
-        btnUseLocation = findViewById(R.id.btnUseLocation)
-        etAddress = findViewById(R.id.etAddress)
-        tvOrderTotal = findViewById(R.id.tvOrderTotal)
-        btnSaveNext = findViewById(R.id.btnSaveNext)
+        binding.btnBack.setOnClickListener { finish() }
+        binding.btnEditAddress.setOnClickListener { fillFormFromSaved() }
+        binding.btnSaveNext.setOnClickListener { onSaveAndNext() }
+        binding.btnUseLocation.setOnClickListener { checkLocationPermissionAndFetch() }
+        binding.btnRetryTotal.setOnClickListener { loadServerTotal() }
 
-        findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<ImageButton>(R.id.btnEditAddress).setOnClickListener { fillFormFromSaved() }
-        btnSaveNext.setOnClickListener { onSaveAndNext() }
-        btnUseLocation.setOnClickListener { checkLocationPermissionAndFetch() }
+        // Leaving while the order is being sent would hide its result.
+        onBackPressedDispatcher.addCallback(this, leaveBlocker)
+
+        for (field in listOf(binding.tilFullName, binding.tilPhone, binding.tilAddress)) {
+            field.editText?.doAfterTextChanged { field.error = null }
+        }
 
         // When a field gets focus (keyboard opens), scroll the form so the whole field is visible.
-        scrollFieldIntoViewOnFocus(etFullName, etPhone, etAddress)
+        scrollFieldIntoViewOnFocus(binding.etFullName, binding.etPhone, binding.etAddress)
 
-        etAddress.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                if (!settingAddressProgrammatically) {
-                    selectedLatitude = null
-                    selectedLongitude = null
-                }
+        // Typing another address makes the coordinates of the old one wrong.
+        binding.etAddress.doAfterTextChanged {
+            if (!settingAddressProgrammatically) {
+                selectedLatitude = null
+                selectedLongitude = null
             }
-        })
+        }
 
         if (CartManager.getItems().none { it.available }) {
-            Toast.makeText(this, "Your cart is empty", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -128,28 +117,14 @@ class CheckoutActivity : AppCompatActivity() {
         loadServerTotal()
     }
 
+    override fun onDestroy() {
+        locationCancel?.cancel()
+        super.onDestroy()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_REQUEST_ID, clientRequestId)
-    }
-
-    /**
-     * Edge-to-edge screens are NOT resized by the keyboard on their own, so the keyboard
-     * used to sit on top of the form and the Save button. This pads the root by the
-     * keyboard height, which shrinks the page to the space above the keyboard:
-     *  - the form (ScrollView) becomes scrollable inside that space,
-     *  - the order total + "Save and Next" bar stays visible right above the keyboard.
-     * When the keyboard is closed it falls back to the normal system-bar padding.
-     */
-    private fun applyInsetsWithKeyboard() {
-        val root = findViewById<View>(R.id.main)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
-            insets
-        }
-        ViewCompat.requestApplyInsets(root)
     }
 
     /** Scrolls the form so the focused field is fully visible once the keyboard has opened. */
@@ -193,7 +168,7 @@ class CheckoutActivity : AppCompatActivity() {
         val isNetworkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
 
         if (!isGpsEnabled && !isNetworkEnabled) {
-            Toast.makeText(this, "Please turn on Location / GPS services.", Toast.LENGTH_LONG).show()
+            showLocationMessage(R.string.checkout_location_off)
             try {
                 startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             } catch (_: Exception) {
@@ -202,8 +177,8 @@ class CheckoutActivity : AppCompatActivity() {
             return
         }
 
-        btnUseLocation.isEnabled = false
-        btnUseLocation.text = "Fetching location..."
+        binding.tilAddress.helperText = null
+        setLocating(true)
 
         locationCancel?.cancel()
         val cancelTokenSource = CancellationTokenSource()
@@ -215,21 +190,31 @@ class CheckoutActivity : AppCompatActivity() {
 
         fusedClient.getCurrentLocation(request, cancelTokenSource.token)
             .addOnSuccessListener { location: Location? ->
-                btnUseLocation.isEnabled = true
-                btnUseLocation.text = "Use my current location"
+                setLocating(false)
                 if (location != null) {
                     selectedLatitude = location.latitude
                     selectedLongitude = location.longitude
                     geocodeLocation(location.latitude, location.longitude)
                 } else {
-                    Toast.makeText(this, "Unable to get location. Please type your address.", Toast.LENGTH_SHORT).show()
+                    showLocationMessage(R.string.checkout_location_failed)
                 }
             }
-            .addOnFailureListener { e ->
-                btnUseLocation.isEnabled = true
-                btnUseLocation.text = "Use my current location"
-                Toast.makeText(this, "Error getting location: ${e.message}", Toast.LENGTH_SHORT).show()
+            .addOnFailureListener {
+                setLocating(false)
+                showLocationMessage(R.string.checkout_location_failed)
             }
+    }
+
+    private fun setLocating(locating: Boolean) {
+        binding.btnUseLocation.isEnabled = !locating
+        binding.btnUseLocation.setText(
+            if (locating) R.string.checkout_locating else R.string.checkout_use_location
+        )
+    }
+
+    /** Explains the problem beside the address field, where the customer can type instead. */
+    private fun showLocationMessage(message: Int) {
+        binding.tilAddress.helperText = getString(message)
     }
 
     private fun geocodeLocation(lat: Double, lng: Double) {
@@ -242,14 +227,14 @@ class CheckoutActivity : AppCompatActivity() {
                         if (address != null) {
                             displayGeocodedAddress(address)
                         } else {
-                            Toast.makeText(this@CheckoutActivity, "Location found ($lat, $lng)", Toast.LENGTH_SHORT).show()
+                            showLocationMessage(R.string.checkout_location_no_address)
                         }
                     }
                 }
 
                 override fun onError(errorMessage: String?) {
                     runOnUiThread {
-                        Toast.makeText(this@CheckoutActivity, "Geocoding error: $errorMessage", Toast.LENGTH_SHORT).show()
+                        showLocationMessage(R.string.checkout_location_no_address)
                     }
                 }
             })
@@ -263,12 +248,12 @@ class CheckoutActivity : AppCompatActivity() {
                         if (address != null) {
                             displayGeocodedAddress(address)
                         } else {
-                            Toast.makeText(this@CheckoutActivity, "Location found ($lat, $lng)", Toast.LENGTH_SHORT).show()
+                            showLocationMessage(R.string.checkout_location_no_address)
                         }
                     }
                 } catch (_: Exception) {
                     runOnUiThread {
-                        Toast.makeText(this@CheckoutActivity, "Error getting address details", Toast.LENGTH_SHORT).show()
+                        showLocationMessage(R.string.checkout_location_no_address)
                     }
                 }
             }.start()
@@ -293,48 +278,69 @@ class CheckoutActivity : AppCompatActivity() {
         }
 
         settingAddressProgrammatically = true
-        etAddress.setText(fullAddress)
+        binding.etAddress.setText(fullAddress)
         settingAddressProgrammatically = false
     }
 
     private fun loadSavedAddress() {
-        val card = findViewById<View>(R.id.cardSavedAddress)
-        card.visibility = View.GONE
         addressRepository.list { result ->
             result.onSuccess { list ->
                 val first = list.firstOrNull() ?: return@onSuccess
                 savedAddress = first
-                findViewById<TextView>(R.id.tvAddressLabel).text = first.label
-                findViewById<TextView>(R.id.tvAddressPhone).text = first.phone
-                findViewById<TextView>(R.id.tvAddressLine).text =
-                    "${first.fullName}\n${first.summary()}"
-                card.visibility = View.VISIBLE
+                binding.tvAddressLabel.text = first.label
+                binding.tvAddressPhone.text = first.phone
+                binding.tvAddressLine.text = "${first.fullName}\n${first.summary()}"
+                binding.cardSavedAddress.isVisible = true
             }
         }
     }
 
+    /** Shows an estimate at once, then the total calculated by the server. */
     private fun loadServerTotal() {
         val items = CartManager.getItems()
-        tvOrderTotal.text = Money.format(PriceEstimator.estimate(items).totalCents) + " (est.)"
+        val estimate = PriceEstimator.estimate(items)
+
+        binding.listItems.showOrderLines(items.map(::OrderLine))
+        showTotals(estimate)
+        showPriceNote(getString(R.string.price_checking))
+        binding.btnRetryTotal.isVisible = false
+
         orderRepository.quote(items) { result ->
+            if (isDestroyed) return@quote
             result.onSuccess { quote ->
-                tvOrderTotal.text = Money.format(quote.totals.totalCents)
+                showTotals(quote.totals)
+                val changed = quote.totals.subtotalCents != estimate.subtotalCents
+                showPriceNote(if (changed) getString(R.string.price_changed) else null)
             }.onFailure {
-                Toast.makeText(this, OrderRepository.describe(it), Toast.LENGTH_LONG).show()
+                showPriceNote(getString(R.string.price_not_confirmed, OrderRepository.describe(it)), true)
+                binding.btnRetryTotal.isVisible = true
             }
         }
+    }
+
+    private fun showTotals(totals: OrderTotals) {
+        binding.priceSummary.show(totals)
+        binding.tvOrderTotal.text = Money.format(totals.totalCents)
+    }
+
+    private fun showPriceNote(text: String?, isError: Boolean = false) {
+        binding.tvPriceNote.isVisible = text != null
+        binding.tvPriceNote.text = text
+        binding.tvPriceNote.setTextColor(
+            ContextCompat.getColor(this, if (isError) R.color.status_error else R.color.text_secondary)
+        )
     }
 
     private fun fillFormFromSaved() {
         val a = savedAddress ?: return
-        etFullName.setText(a.fullName)
-        etPhone.setText(if (isValidPhone(a.phone.trim())) a.phone.trim() else "")
+        binding.etFullName.setText(a.fullName)
+        binding.etPhone.setText(if (isValidPhone(a.phone.trim())) a.phone.trim() else "")
         settingAddressProgrammatically = true
-        etAddress.setText(a.summary())
+        binding.etAddress.setText(a.summary())
         settingAddressProgrammatically = false
         selectedLatitude = a.latitude
         selectedLongitude = a.longitude
-        etFullName.requestFocus()
+        binding.etFullName.requestFocus()
     }
 
     private fun onSaveAndNext() {
@@ -345,8 +351,8 @@ class CheckoutActivity : AppCompatActivity() {
             if (!isValidPhone(saved.phone.trim())) {
                 // This saved address was stored before the 11-digit rule: ask for a correct number.
                 fillFormFromSaved()
-                etPhone.error = PHONE_ERROR
-                etPhone.requestFocus()
+                binding.tilPhone.error = getString(R.string.checkout_phone_error)
+                binding.etPhone.requestFocus()
                 return
             }
             saved
@@ -364,10 +370,11 @@ class CheckoutActivity : AppCompatActivity() {
 
         val items = CartManager.getItems()
         if (items.any { !it.available }) {
-            Toast.makeText(this, "Remove unavailable items from your cart first", Toast.LENGTH_LONG).show()
+            showOrderError(getString(R.string.cart_remove_unavailable))
             return
         }
 
+        showOrderError(null)
         setPlacing(value = true)
         orderRepository.placeOrder(
             items = items,
@@ -377,29 +384,34 @@ class CheckoutActivity : AppCompatActivity() {
             clientRequestId = clientRequestId,
         ) { result ->
             result.onSuccess { order ->
-                val summary = items.joinToString(", ") { "${it.quantity} x ${it.name}" }
+                val summary = items.joinToString("\n") { "${it.quantity} x ${it.name}" }
                 val addressSummary = addressSnapshot.summary()
 
                 if (addressSnapshot.id.isBlank()) {
                     addressRepository.save(addressSnapshot) { }
                 }
 
-                // The server has already saved the order. Clear the cart now and do not
-                // create another order while the customer reads the notification result.
+                // The server has already saved the order, so clear the cart.
                 CartManager.clear()
                 clientRequestId = UUID.randomUUID().toString()
                 setPlacing(value = false)
 
-                val notificationSummary = buildNotificationSummary(order)
-                showOrderPlacedDialog(
+                OrderConfirmationActivity.start(
+                    context = this,
                     order = order,
                     itemsSummary = summary,
                     addressSummary = addressSummary,
-                    notificationSummary = notificationSummary
+                    notificationSummary = buildNotificationSummary(order)
                 )
+                finish()
             }.onFailure {
                 setPlacing(value = false)
-                Toast.makeText(this, OrderRepository.describe(it), Toast.LENGTH_LONG).show()
+                val message = OrderRepository.describe(it)
+                // Without an answer from the server the order may exist. The same request ID is
+                // sent again, so the server returns that order instead of creating another.
+                showOrderError(
+                    if (it is ApiException) message else getString(R.string.checkout_not_confirmed, message)
+                )
             }
         }
     }
@@ -440,74 +452,49 @@ class CheckoutActivity : AppCompatActivity() {
         }
     }
 
-    private fun showOrderPlacedDialog(
-        order: com.example.menu_app.data.PlaceOrderResult,
-        itemsSummary: String,
-        addressSummary: String,
-        notificationSummary: String
-    ) {
-        val message = buildString {
-            append("Your order #")
-            append(order.displayOrderId)
-            append(" has been placed successfully.\n\n")
-            append("Items: ")
-            append(itemsSummary)
-            append("\nTotal: ")
-            append(Money.format(order.totals.totalCents))
-            append("\n\n")
-            append(notificationSummary)
-            append("\n\nYour order is saved even if an email or SMS could not be sent.")
-        }
+    private val leaveBlocker = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = Unit
+    }
 
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Order placed successfully")
-            .setMessage(message)
-            .setCancelable(false)
-            .setPositiveButton("View order confirmation") { _, _ ->
-                OrderConfirmationActivity.start(
-                    context = this,
-                    order = order,
-                    itemsSummary = itemsSummary,
-                    addressSummary = addressSummary,
-                    notificationSummary = notificationSummary
-                )
-                finish()
-            }
-            .show()
+    private fun showOrderError(message: String?) {
+        binding.tvOrderError.isVisible = message != null
+        binding.tvOrderError.text = message
     }
 
     private fun setPlacing(value: Boolean) {
         placing = value
-        btnSaveNext.isEnabled = !value
-        btnSaveNext.alpha = if (value) 0.5f else 1f
-        btnSaveNext.text = if (value) "Placing order..." else "Save and Next"
+        leaveBlocker.isEnabled = value
+        binding.btnBack.isEnabled = !value
+        binding.progressPlacing.isVisible = value
+        binding.btnSaveNext.isEnabled = !value
+        binding.btnSaveNext.setText(
+            if (value) R.string.checkout_placing else R.string.checkout_save_next
+        )
     }
 
     /** Pakistan mobile number: exactly 11 digits, digits only, starting with 03 (e.g. 03001234567). */
     private fun isValidPhone(phone: String): Boolean = PHONE_REGEX.matches(phone)
 
     private fun formIsEmpty(): Boolean = listOf(
-        etFullName, etPhone, etAddress
+        binding.etFullName, binding.etPhone, binding.etAddress
     ).all { it.text.toString().trim().isEmpty() }
 
     private fun readAndValidateForm(): Address? {
-        val name = etFullName.text.toString().trim()
-        val phone = etPhone.text.toString().trim()
-        val fullAddress = etAddress.text.toString().trim()
+        val name = binding.etFullName.text.toString().trim()
+        val phone = binding.etPhone.text.toString().trim()
+        val fullAddress = binding.etAddress.text.toString().trim()
 
-        var firstError: EditText? = null
-        fun check(field: EditText, ok: Boolean, message: String) {
-            if (!ok) {
-                field.error = message
-                if (firstError == null) firstError = field
-            }
+        var firstError: TextInputLayout? = null
+        fun check(field: TextInputLayout, ok: Boolean, message: Int) {
+            field.error = if (ok) null else getString(message)
+            if (!ok && firstError == null) firstError = field
         }
-        check(etFullName, name.length >= 2, "Enter your full name")
-        check(etPhone, isValidPhone(phone), PHONE_ERROR)
-        check(etAddress, fullAddress.isNotEmpty(), "Enter delivery address")
+        check(binding.tilFullName, name.length >= 2, R.string.checkout_name_error)
+        check(binding.tilPhone, isValidPhone(phone), R.string.checkout_phone_error)
+        check(binding.tilAddress, fullAddress.isNotEmpty(), R.string.checkout_address_error)
 
         firstError?.let {
-            it.requestFocus()
+            it.editText?.requestFocus()
             return null
         }
 
@@ -526,6 +513,5 @@ class CheckoutActivity : AppCompatActivity() {
 
         // To accept ANY 11 digits (for example landlines), change the pattern to "[0-9]{11}".
         private val PHONE_REGEX = Regex("03[0-9]{9}")
-        private const val PHONE_ERROR = "Enter 11 digits starting with 03, e.g. 03001234567"
     }
 }
