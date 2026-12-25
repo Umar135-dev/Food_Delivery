@@ -8,10 +8,13 @@
 
     <application
         android:name=".MenuApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@style/Theme.Menu_App">
+        android:theme="@style/Theme.Menu_App"
+        android:usesCleartextTraffic="false">
 
         <!-- Launcher-only animated splash. -->
         <activity

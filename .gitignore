@@ -19,6 +19,12 @@ functions/*firebase-adminsdk*.json
 functions/*service-account*.json
 functions/serviceAccountKey.json
 
+# Release signing: keystores and their passwords never belong in Git
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
 # Local dependencies and logs
 functions/node_modules/
 functions/*.log
