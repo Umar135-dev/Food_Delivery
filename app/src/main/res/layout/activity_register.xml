@@ -118,7 +118,7 @@
                 style="@style/Widget.MenuApp.TextInputLayout.Pill"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Confirm Your Password"
+                android:hint="Confirm Password"
                 app:endIconMode="password_toggle"
                 app:startIconDrawable="@drawable/ic_lock">
 

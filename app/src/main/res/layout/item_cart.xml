@@ -73,7 +73,7 @@
                     android:src="@drawable/ic_delete" />
             </LinearLayout>
 
-            <LinearLayout
+            <com.example.menu_app.views.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
@@ -87,25 +87,32 @@
                     android:text="659 Rs"
                     android:textAppearance="@style/TextAppearance.MenuApp.Price" />
 
-                <ImageButton
-                    android:id="@+id/btnMinus"
-                    style="@style/Widget.MenuApp.IconButton.Minus"
-                    android:contentDescription="@string/action_decrease_quantity" />
-
-                <TextView
-                    android:id="@+id/tvQty"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:minWidth="@dimen/icon_md"
-                    android:text="1"
-                    android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <ImageButton
-                    android:id="@+id/btnPlus"
-                    style="@style/Widget.MenuApp.IconButton.Plus"
-                    android:contentDescription="@string/action_increase_quantity" />
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/btnMinus"
+                        style="@style/Widget.MenuApp.IconButton.Minus"
+                        android:contentDescription="@string/action_decrease_quantity" />
+
+                    <TextView
+                        android:id="@+id/tvQty"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:minWidth="@dimen/icon_md"
+                        android:text="1"
+                        android:textAppearance="@style/TextAppearance.MenuApp.Label" />
+
+                    <ImageButton
+                        android:id="@+id/btnPlus"
+                        style="@style/Widget.MenuApp.IconButton.Plus"
+                        android:contentDescription="@string/action_increase_quantity" />
+                </LinearLayout>
+            </com.example.menu_app.views.StackingRow>
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

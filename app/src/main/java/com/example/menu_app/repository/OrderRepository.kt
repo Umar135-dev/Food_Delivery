@@ -11,14 +11,12 @@ import com.example.menu_app.data.OrderTotals
 import com.example.menu_app.data.PlaceOrderResult
 import com.example.menu_app.data.QuoteResult
 import com.example.menu_app.network.ApiClient
+import com.example.menu_app.network.authorizedRequest
 import com.example.menu_app.utils.PriceEstimator
 import com.example.menu_app.utils.PricingRules
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
-import org.json.JSONObject
 import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -34,7 +32,7 @@ class OrderRepository {
             "items" to buildItems(items)
         )
 
-        call("quoteOrder", payload) { result ->
+        call(payload, ApiClient.checkoutApi::quoteOrder) { result ->
 
             onResult(
                 result.mapCatching { data ->
@@ -69,7 +67,7 @@ class OrderRepository {
             "clientRequestId" to clientRequestId
         )
 
-        call("placeOrder", payload) { result ->
+        call(payload, ApiClient.checkoutApi::placeOrder) { result ->
 
             onResult(
                 result.mapCatching { data ->
@@ -158,153 +156,11 @@ class OrderRepository {
 
 
     private fun call(
-        name: String,
         payload: Map<String, Any?>,
+        request: (String, Map<String, Any?>) -> Call<Map<String, Any?>>,
         onResult: (Result<Map<String, Any?>>) -> Unit
-    ) {
-
-        val user = Backend.auth().currentUser
-
-        if (user == null) {
-            onResult(
-                Result.failure(
-                    IllegalStateException("Please log in first.")
-                )
-            )
-            return
-        }
-
-        // Obtain the currently signed-in production Firebase ID token.
-        user.getIdToken(false)
-            .addOnSuccessListener { tokenResult ->
-
-                val idToken = tokenResult.token
-
-                if (idToken.isNullOrBlank()) {
-                    onResult(
-                        Result.failure(
-                            IllegalStateException(
-                                "Could not obtain your Firebase authentication token."
-                            )
-                        )
-                    )
-                    return@addOnSuccessListener
-                }
-
-                // Server authentication header.
-                val authorization = "Bearer $idToken"
-
-                // Select the correct REST endpoint.
-                val request: Call<Map<String, Any?>> = when (name) {
-
-                    "quoteOrder" -> {
-
-                        ApiClient.checkoutApi.quoteOrder(
-                            authorization = authorization,
-                            payload = payload
-                        )
-                    }
-
-                    "placeOrder" -> {
-
-                        ApiClient.checkoutApi.placeOrder(
-                            authorization = authorization,
-                            payload = payload
-                        )
-                    }
-
-                    else -> {
-
-                        onResult(
-                            Result.failure(
-                                IllegalArgumentException(
-                                    "Unknown checkout operation: $name"
-                                )
-                            )
-                        )
-
-                        return@addOnSuccessListener
-                    }
-                }
-
-                // Execute the HTTP request asynchronously.
-                request.enqueue(
-                    object : Callback<Map<String, Any?>> {
-
-                        override fun onResponse(
-                            call: Call<Map<String, Any?>>,
-                            response: Response<Map<String, Any?>>
-                        ) {
-
-                            if (!response.isSuccessful) {
-
-                                val errorMessage = try {
-
-                                    val errorBody =
-                                        response.errorBody()?.string()
-
-                                    val serverMessage =
-                                        if (!errorBody.isNullOrBlank()) {
-                                            JSONObject(errorBody)
-                                                .optString("message")
-                                        } else {
-                                            ""
-                                        }
-
-                                    if (serverMessage.isNotBlank()) {
-                                        "$serverMessage (HTTP ${response.code()})"
-                                    } else {
-                                        "Checkout failed with HTTP ${response.code()}."
-                                    }
-
-                                } catch (_: Exception) {
-
-                                    "Checkout failed with HTTP ${response.code()}."
-                                }
-
-                                onResult(
-                                    Result.failure(
-                                        IOException(errorMessage)
-                                    )
-                                )
-
-                                return
-                            }
-
-                            val responseData = response.body()
-
-                            if (responseData == null) {
-
-                                onResult(
-                                    Result.failure(
-                                        IOException(
-                                            "The checkout server returned an empty response."
-                                        )
-                                    )
-                                )
-
-                            } else {
-
-                                onResult(
-                                    Result.success(responseData)
-                                )
-                            }
-                        }
-
-                        override fun onFailure(
-                            call: Call<Map<String, Any?>>,
-                            error: Throwable
-                        ) {
-
-                            onResult(Result.failure(error))
-                        }
-                    }
-                )
-            }
-            .addOnFailureListener { error ->
-
-                onResult(Result.failure(error))
-            }
+    ) = authorizedRequest("checkout", onResult) { authorization ->
+        request(authorization, payload)
     }
 
 
@@ -369,22 +225,7 @@ class OrderRepository {
 
         val lines = (get("items") as? List<*>)
             .orEmpty()
-            .mapNotNull { raw ->
-
-                val map = raw as? Map<*, *>
-                    ?: return@mapNotNull null
-
-                OrderLine(
-                    menuItemId = map["menuItemId"] as? String ?: "",
-                    name = map["name"] as? String ?: "",
-                    quantity = (map["quantity"] as? Number)?.toInt() ?: 0,
-                    unitPriceCents =
-                        (map["unitPriceCents"] as? Number)?.toLong() ?: 0L,
-                    lineTotalCents =
-                        (map["lineTotalCents"] as? Number)?.toLong() ?: 0L,
-                    note = map["note"] as? String ?: ""
-                )
-            }
+            .mapNotNull { raw -> (raw as? Map<*, *>)?.let(OrderLine::fromMap) }
 
         val createdAtMillis = getTimestamp("createdAt")
             ?.toDate()?.time ?: 0L

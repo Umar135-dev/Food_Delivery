@@ -3,6 +3,7 @@
 const express = require("express");
 const { addAuditRoutes } = require("./audit");
 const { addCategoryRoutes } = require("./categories");
+const { addImageRoutes } = require("./images");
 const { addMenuRoutes } = require("./menu");
 const { addOrderRoutes } = require("./orders");
 const { addPricingRoutes } = require("./pricing");
@@ -25,6 +26,7 @@ function createAdminRouter(db) {
   });
 
   addMenuRoutes(router, db);
+  addImageRoutes(router, db);
   addCategoryRoutes(router, db);
   addOrderRoutes(router, db);
   addPricingRoutes(router, db);

@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.menu_app.R
+import com.example.menu_app.data.OrderStatus
 import com.example.menu_app.data.OrderSummary
 import com.example.menu_app.utils.Money
 import java.text.SimpleDateFormat
@@ -44,7 +45,7 @@ class OrderAdapter(
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val order = getItem(position)
         holder.tvOrderId.text = "#${order.displayNumber}"
-        holder.tvStatus.text = order.status.replaceFirstChar { it.uppercase() }
+        holder.tvStatus.text = OrderStatus.label(order.status)
         holder.tvDate.text =
             if (order.createdAtMillis > 0) dateFormat.format(Date(order.createdAtMillis)) else ""
         holder.tvItems.text = order.items.joinToString(", ") { "${it.quantity} x ${it.name}" }

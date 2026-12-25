@@ -195,6 +195,20 @@
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
+    <!-- For danger buttons that are created in code -->
+    <style name="ThemeOverlay.MenuApp.DangerButton" parent="">
+        <item name="materialButtonStyle">@style/Widget.MenuApp.Button.Danger</item>
+    </style>
+
+    <!-- Switches with their label on the left, across the full width -->
+    <style name="Widget.MenuApp.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:textAppearance">@style/TextAppearance.MenuApp.Body</item>
+        <item name="thumbTint">@color/switch_thumb</item>
+        <item name="trackTint">@color/switch_track</item>
+        <item name="trackDecorationTint">@color/switch_track</item>
+    </style>
+
     <!-- Dialogs -->
     <style name="ThemeOverlay.MenuApp.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="alertDialogStyle">@style/Widget.MenuApp.Dialog</item>

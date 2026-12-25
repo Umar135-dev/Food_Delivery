@@ -37,7 +37,7 @@
         android:textColor="@color/text_secondary" />
 
     <!-- Buttons -->
-    <LinearLayout
+    <com.example.menu_app.views.StackingRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xl"
@@ -61,6 +61,6 @@
             android:layout_weight="1"
             android:text="Logout" />
 
-    </LinearLayout>
+    </com.example.menu_app.views.StackingRow>
 
 </LinearLayout>

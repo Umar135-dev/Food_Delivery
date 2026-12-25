@@ -47,7 +47,7 @@
                 android:textAppearance="@style/TextAppearance.MenuApp.Body"
                 android:textColor="@color/text_secondary" />
 
-            <LinearLayout
+            <com.example.menu_app.views.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
@@ -110,7 +110,7 @@
                             android:text="+" />
                     </LinearLayout>
                 </FrameLayout>
-            </LinearLayout>
+            </com.example.menu_app.views.StackingRow>
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

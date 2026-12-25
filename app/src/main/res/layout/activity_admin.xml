@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Frame of every admin screen: header, then the screen's own content below it -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_page"
+    android:orientation="vertical">
+
+    <com.example.menu_app.views.StackingRow
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/space_lg">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                style="@style/Widget.MenuApp.IconButton.Back"
+                android:id="@+id/btnBack" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
+                android:layout_marginEnd="@dimen/space_sm"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/admin_area"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Overline"
+                    android:textColor="@color/text_gold" />
+
+                <TextView
+                    android:id="@+id/tvAdminTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:textAppearance="@style/TextAppearance.MenuApp.Title"
+                    tools:targetApi="p"
+                    tools:text="Dashboard" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                style="@style/Widget.MenuApp.IconButton"
+                android:id="@+id/btnRefresh"
+                android:contentDescription="@string/admin_refresh"
+                android:src="@drawable/ic_refresh"
+                android:visibility="gone" />
+
+            <ImageButton
+                style="@style/Widget.MenuApp.IconButton"
+                android:id="@+id/btnLogout"
+                android:contentDescription="@string/logout"
+                android:src="@drawable/ic_logout"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.example.menu_app.views.StackingRow>
+
+    <!-- The gold line marks the admin area; customer screens do not have it -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@color/gold" />
+
+    <FrameLayout
+        android:id="@+id/adminContent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/surface_page_alt">
+
+        <include
+            android:id="@+id/accessState"
+            layout="@layout/view_admin_state" />
+    </FrameLayout>
+</LinearLayout>

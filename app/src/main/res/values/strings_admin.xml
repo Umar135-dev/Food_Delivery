@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_panel">Admin Panel</string>
+    <string name="admin_area">ADMIN AREA</string>
+    <string name="admin_refresh">Refresh</string>
+    <string name="admin_checking">Checking your access…</string>
+    <string name="admin_access_denied">Administrator access is required.</string>
+    <string name="admin_cannot_open">Could not open the admin area</string>
+    <string name="admin_could_not_load">Could not load this</string>
+    <string name="admin_cancel">Cancel</string>
+    <string name="admin_save">Save</string>
+    <string name="admin_edit">Edit</string>
+    <string name="admin_delete">Delete</string>
+
+    <!-- Dashboard -->
+    <string name="admin_dashboard_title">Dashboard</string>
+    <string name="admin_signed_in_as">Signed in as %1$s</string>
+    <string name="admin_overview">Overview</string>
+    <string name="admin_total_items">Menu items</string>
+    <string name="admin_available">Available</string>
+    <string name="admin_unavailable">Unavailable</string>
+    <string name="admin_categories">Categories</string>
+    <string name="admin_new_orders">New orders</string>
+    <string name="admin_new_orders_hint">Waiting to be confirmed</string>
+    <string name="admin_count_more">%1$d+</string>
+    <string name="admin_no_value">–</string>
+    <string name="admin_manage">Manage</string>
+    <string name="admin_menu_title">Menu items</string>
+    <string name="admin_menu_hint">Prices, photos and availability</string>
+    <string name="admin_categories_hint">Add, rename or close</string>
+    <string name="admin_orders_title">Orders</string>
+    <string name="admin_orders_hint">Details and delivery status</string>
+    <string name="admin_recent_updates">Recent menu updates</string>
+    <string name="admin_no_updates">No changes have been made here yet.</string>
+    <string name="admin_update_create">Added</string>
+    <string name="admin_update_archive">Archived</string>
+    <string name="admin_update_restore">Restored</string>
+    <string name="admin_update_delete">Deleted</string>
+    <string name="admin_update_changed">Changed %1$s</string>
+
+    <string name="admin_field_subtitle">Subtitle</string>
+    <string name="admin_field_description">Description</string>
+    <string name="admin_field_price">Price</string>
+    <string name="admin_field_availability">Availability</string>
+    <string name="admin_field_quantity">Order limit</string>
+
+    <!-- Menu list -->
+    <string name="admin_search_menu">Search menu items</string>
+    <string name="admin_filter_all">All</string>
+    <string name="admin_all_categories">All categories</string>
+    <string name="admin_archived">Archived</string>
+    <string name="admin_archive">Archive</string>
+    <string name="admin_restore">Restore</string>
+    <string name="admin_no_price">Price missing</string>
+    <string name="admin_availability_of">Available: %1$s</string>
+    <string name="admin_menu_empty_title">Nothing to show</string>
+    <string name="admin_menu_empty_message">No items match this search or filter.</string>
+    <string name="admin_archive_title">Archive “%1$s”?</string>
+    <string name="admin_archive_message">Customers will no longer see or order it. Past orders are not affected, and you can restore it later.</string>
+    <string name="admin_item_now_available">%1$s is available.</string>
+    <string name="admin_item_now_unavailable">%1$s is unavailable.</string>
+    <string name="admin_item_archived">%1$s was archived.</string>
+    <string name="admin_item_restored">%1$s was restored. Switch it on when it is ready to sell.</string>
+
+    <!-- Item form -->
+    <string name="admin_add_item">Add item</string>
+    <string name="admin_edit_item">Edit item</string>
+    <string name="admin_photo">Photo</string>
+    <string name="admin_choose_photo">Choose photo</string>
+    <string name="admin_undo_photo">Undo</string>
+    <string name="admin_photo_chosen">New photo chosen. It uploads when you save.</string>
+    <string name="admin_photo_hint">Choose a photo, or paste an image link below.</string>
+    <string name="admin_image_link">Image link (optional)</string>
+    <string name="admin_details">Details</string>
+    <string name="admin_name">Name</string>
+    <string name="admin_subtitle">Short subtitle (optional)</string>
+    <string name="admin_description">Description (optional)</string>
+    <string name="admin_price">Price in PKR</string>
+    <string name="admin_price_prefix">Rs.</string>
+    <string name="admin_category">Category</string>
+    <string name="admin_max_quantity">Most per order (optional)</string>
+    <string name="admin_available_hint">Customers can order this item</string>
+    <string name="admin_uploading">Uploading photo… %1$d%%</string>
+    <string name="admin_saving">Saving…</string>
+    <string name="admin_item_added">%1$s was added.</string>
+    <string name="admin_item_saved">%1$s was saved.</string>
+    <string name="admin_no_changes">There is nothing new to save.</string>
+    <string name="admin_error_name">Enter a name</string>
+    <string name="admin_error_price">Enter a price from 1 paisa to Rs.\u00A01,000,000</string>
+    <string name="admin_error_price_decimals">Use at most two decimals</string>
+    <string name="admin_error_category">Choose a category</string>
+    <string name="admin_error_image_url">Use a full https:// link</string>
+    <string name="admin_error_quantity">Enter a number from 1 to 999</string>
+    <string name="admin_error_photo">This photo could not be read. Please choose another one.</string>
+    <string name="admin_no_open_categories">Add a category first, on the Categories screen.</string>
+
+    <!-- Categories -->
+    <string name="admin_add_category">Add category</string>
+    <string name="admin_rename_category">Rename category</string>
+    <string name="admin_category_name">Category name</string>
+    <string name="admin_error_category_name">Enter a category name</string>
+    <string name="admin_category_items">Items: %1$d</string>
+    <string name="admin_category_items_archived">Items: %1$d, archived: %2$d</string>
+    <string name="admin_category_open">Open to new items</string>
+    <string name="admin_categories_empty">No categories yet</string>
+    <string name="admin_categories_empty_message">Add one, then add items to it.</string>
+    <string name="admin_delete_category_title">Delete “%1$s”?</string>
+    <string name="admin_delete_category_message">This category is empty, so no menu item is affected.</string>
+    <string name="admin_category_in_use_title">“%1$s” is in use</string>
+    <string name="admin_category_in_use_message">Move its items, including archived ones, to another category first. Items in this category: %1$d.</string>
+    <string name="admin_ok">OK</string>
+    <string name="admin_category_added">%1$s was added.</string>
+    <string name="admin_category_saved">Renamed to %1$s.</string>
+    <string name="admin_category_opened">%1$s is open to new items.</string>
+    <string name="admin_category_closed">%1$s is closed to new items. Its current items stay on the menu.</string>
+    <string name="admin_category_deleted">%1$s was deleted.</string>
+
+    <!-- Orders -->
+    <string name="admin_search_orders">Order number or name</string>
+    <string name="admin_order_number">#%1$s</string>
+    <string name="admin_order_line_count">Different items: %1$d</string>
+    <string name="admin_load_more">Load older orders</string>
+    <string name="admin_orders_empty">No orders</string>
+    <string name="admin_orders_empty_message">No orders have this status.</string>
+    <string name="admin_orders_no_match">No match in the loaded orders. Load older orders to search further back.</string>
+    <string name="admin_order_title">Order details</string>
+    <string name="admin_customer">Customer and delivery</string>
+    <string name="admin_no_address">No address was saved with this order.</string>
+    <string name="admin_instructions">Delivery instructions: %1$s</string>
+    <string name="admin_order_notes">Order notes: %1$s</string>
+    <string name="admin_order_items">Items</string>
+    <string name="admin_order_line">%1$d × %2$s</string>
+    <string name="admin_line_note">Note: %1$s</string>
+    <string name="admin_subtotal">Subtotal</string>
+    <string name="admin_delivery">Delivery</string>
+    <string name="admin_tax">Tax</string>
+    <string name="admin_total">Total</string>
+    <string name="admin_history">Status history</string>
+    <string name="admin_history_step">%1$s · %2$s</string>
+    <string name="admin_update_status">Update status</string>
+    <string name="admin_status_final">This order is finished. Its status can no longer change.</string>
+    <string name="admin_mark_as">Mark as: %1$s</string>
+    <string name="admin_cancel_order">Cancel order</string>
+    <string name="admin_status_confirm_title">Change status?</string>
+    <string name="admin_status_confirm">The customer will see “%1$s” in their orders. You cannot go back to an earlier status.</string>
+    <string name="admin_cancel_confirm_title">Cancel this order?</string>
+    <string name="admin_cancel_confirm">This cannot be undone. The customer is not messaged automatically, so please contact them.</string>
+    <string name="admin_keep_order">Keep order</string>
+    <string name="admin_order_updated">Order status: %1$s</string>
+</resources>

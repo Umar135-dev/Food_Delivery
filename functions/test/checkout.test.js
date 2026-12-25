@@ -17,7 +17,7 @@ const { getFirestore } = require("firebase-admin/firestore");
 
 const db = getFirestore();
 const realFetch = global.fetch;
-const uid = `customer-${Date.now()}`;
+const uid = `checkout-customer-${Date.now()}`;
 const token = fakeIdToken(uid, { email: "customer@example.com" });
 
 let server;

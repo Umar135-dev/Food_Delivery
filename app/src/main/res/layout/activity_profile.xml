@@ -69,7 +69,8 @@
             android:elevation="2dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="@dimen/space_lg">
+            android:padding="@dimen/space_lg"
+            android:id="@+id/profileHeader">
 
             <ImageView
                 android:layout_width="76dp"
@@ -84,6 +85,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:id="@+id/profileHeaderText"
                 android:layout_marginStart="@dimen/space_lg"
                 android:layout_weight="1"
                 android:orientation="vertical">

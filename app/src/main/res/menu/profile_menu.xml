@@ -3,6 +3,11 @@
     <item
         android:id="@+id/menu_profile"
         android:title="My Profile" />
+    <!-- Shown only when the signed-in account's token has the admin claim -->
+    <item
+        android:id="@+id/menu_admin"
+        android:title="@string/admin_panel"
+        android:visible="false" />
     <item
         android:id="@+id/menu_logout"
         android:title="Log Out" />

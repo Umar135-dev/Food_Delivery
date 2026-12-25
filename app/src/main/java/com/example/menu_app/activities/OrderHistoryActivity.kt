@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.menu_app.R
 import com.example.menu_app.adapters.OrderAdapter
 import com.example.menu_app.data.CartManager
+import com.example.menu_app.data.OrderStatus
 import com.example.menu_app.data.OrderSummary
 import com.example.menu_app.repository.MenuRepository
 import com.example.menu_app.repository.OrderRepository
@@ -74,10 +75,10 @@ class OrderHistoryActivity : AppCompatActivity() {
 
         val text = buildString {
             appendLine("Placed: $date")
-            appendLine("Status: ${order.status.replaceFirstChar { it.uppercase() }}")
+            appendLine("Status: ${OrderStatus.label(order.status)}")
             appendLine()
             order.items.forEach { line ->
-                appendLine("${line.quantity} x ${line.name}   ${Money.format(line.lineTotalCents)}")
+                appendLine("${line.quantity} x ${line.name}   ${Money.format(line.lineTotalCents).replace(' ', '\u00A0')}")
                 if (line.note.isNotBlank()) appendLine("   Note: ${line.note}")
             }
             appendLine()

@@ -15,7 +15,7 @@
         android:orientation="vertical"
         android:padding="@dimen/space_lg">
 
-        <LinearLayout
+        <com.example.menu_app.views.StackingRow
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -35,7 +35,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Delivered" />
-        </LinearLayout>
+        </com.example.menu_app.views.StackingRow>
 
         <TextView
             android:id="@+id/tvOrderDate"
@@ -50,12 +50,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
-            android:ellipsize="end"
-            android:maxLines="3"
             android:text="2 x Beef Burger, 1 x Fries"
             android:textAppearance="@style/TextAppearance.MenuApp.Body" />
 
-        <LinearLayout
+        <com.example.menu_app.views.StackingRow
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
@@ -70,20 +68,27 @@
                 android:text="Rs"
                 android:textAppearance="@style/TextAppearance.MenuApp.Price" />
 
-            <Button
-                style="@style/Widget.MenuApp.Button.Outlined.Compact"
-                android:id="@+id/btnViewOrder"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="View" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <Button
-                style="@style/Widget.MenuApp.Button.Compact"
-                android:id="@+id/btnReorder"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_sm"
-                android:text="Reorder" />
-        </LinearLayout>
+                <Button
+                    style="@style/Widget.MenuApp.Button.Outlined.Compact"
+                    android:id="@+id/btnViewOrder"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="View" />
+
+                <Button
+                    style="@style/Widget.MenuApp.Button.Compact"
+                    android:id="@+id/btnReorder"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:text="Reorder" />
+            </LinearLayout>
+        </com.example.menu_app.views.StackingRow>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

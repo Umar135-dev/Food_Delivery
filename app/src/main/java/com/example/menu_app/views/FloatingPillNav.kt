@@ -95,11 +95,13 @@ class FloatingPillNav @JvmOverloads constructor(
         }
 
         val badge = TextView(context).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             setTextColor(colorBadgeText)
             setTypeface(Typeface.DEFAULT, Typeface.BOLD)
             gravity = Gravity.CENTER
+            includeFontPadding = false
             minWidth = dp(16)
+            minHeight = dp(16)
             setPadding(dp(4), 0, dp(4), 0)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -116,15 +118,15 @@ class FloatingPillNav @JvmOverloads constructor(
                 badge,
                 FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.WRAP_CONTENT,
-                    dp(16),
-                    Gravity.TOP or Gravity.END
-                ).apply { marginEnd = dp(2) }
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP or Gravity.START
+                ).apply { marginStart = dp(48) } // beside the icon, however large the count is
             )
         }
 
         val label = TextView(context).apply {
             text = item.title
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, LABEL_DP) // dp, so the font-size setting can't grow the bar
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SP)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             gravity = Gravity.CENTER
@@ -134,6 +136,7 @@ class FloatingPillNav @JvmOverloads constructor(
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             clipChildren = false
+            minimumHeight = dp(56)
             isClickable = true
             isFocusable = true
             contentDescription = item.title
@@ -142,7 +145,7 @@ class FloatingPillNav @JvmOverloads constructor(
             background = null
             addView(
                 iconFrame,
-                LinearLayout.LayoutParams(dp(48), dp(CIRCLE_DP))
+                LinearLayout.LayoutParams(dp(84), dp(CIRCLE_DP))
             )
             addView(
                 label,
@@ -156,7 +159,7 @@ class FloatingPillNav @JvmOverloads constructor(
 
         addView(
             root,
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 setMargins(dp(2), dp(6), dp(2), dp(6))
             }
         )
@@ -219,7 +222,7 @@ class FloatingPillNav @JvmOverloads constructor(
     private companion object {
         const val ICON_DP = 22
         const val CIRCLE_DP = 36
-        const val LABEL_DP = 11f
+        const val LABEL_SP = 11f
         const val STATE_SUPER = "state_super"
         const val STATE_SELECTED = "state_selected"
     }

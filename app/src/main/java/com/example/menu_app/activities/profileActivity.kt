@@ -2,9 +2,11 @@ package com.example.menu_app.activities
 
 import android.os.Bundle
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.updateLayoutParams
 import com.example.menu_app.R
 import com.example.menu_app.data.Backend
 import com.example.menu_app.utils.applySystemBarInsets
@@ -22,6 +24,17 @@ class ProfileActivity : AppCompatActivity() {
         enableBrandEdgeToEdge()
         setContentView(R.layout.activity_profile)
         applySystemBarInsets()
+
+        // With very large text the name no longer fits beside the picture, so it goes below it.
+        if (resources.configuration.run { screenWidthDp / fontScale } < 200) {
+            findViewById<LinearLayout>(R.id.profileHeader).orientation = LinearLayout.VERTICAL
+            findViewById<View>(R.id.profileHeaderText).updateLayoutParams<LinearLayout.LayoutParams> {
+                width = LinearLayout.LayoutParams.MATCH_PARENT
+                weight = 0f
+                marginStart = 0
+                topMargin = resources.getDimensionPixelSize(R.dimen.space_md)
+            }
+        }
 
         // Use the same configured Firebase Auth instance as the rest of the app.
         val user = Backend.auth().currentUser

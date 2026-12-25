@@ -9,9 +9,11 @@ import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.doOnLayout
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.example.menu_app.R
+import com.example.menu_app.admin.AdminDashboardActivity
 import com.example.menu_app.auth.UserManager
 import com.example.menu_app.data.CartManager
 import com.example.menu_app.databinding.ActivityMainBinding
@@ -24,10 +26,26 @@ import com.example.menu_app.utils.showLogoutDialog
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private var showAdminEntry = false
 
     override fun onResume() {
         super.onResume()
         updateCartBadge()
+        checkAdminRole()
+    }
+
+    /**
+     * Only decides whether the menu shows "Admin Panel". The claim is inside the token issued by
+     * Firebase; the admin screens and the server check it again.
+     */
+    private fun checkAdminRole() {
+        showAdminEntry = false
+        val user = UserManager.currentUser ?: return
+
+        user.getIdToken(false).addOnSuccessListener { token ->
+            showAdminEntry = token.claims["admin"] == true && user.isEmailVerified &&
+                    user.uid == UserManager.currentUser?.uid
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +59,12 @@ class MainActivity : AppCompatActivity() {
         val navReservedPadding = binding.fragmentContainer.paddingBottom
         val navMargin =
             (binding.bottomNavigation.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+        // Large font sizes make the nav taller, so the page has to leave more room for it.
+        var navGrowth = 0
+        binding.bottomNavigation.doOnLayout {
+            navGrowth = it.height - it.minimumHeight
+            if (navGrowth > 0) ViewCompat.requestApplyInsets(binding.main)
+        }
         val keyboardPadding = (16 * resources.displayMetrics.density).toInt()
 
         // Apply system bars AND the keyboard (IME) so the list can scroll to its last item
@@ -59,7 +83,7 @@ class MainActivity : AppCompatActivity() {
             // Hide the floating nav while typing and give its reserved space back
             binding.bottomNavigation.visibility = if (keyboardOpen) View.GONE else View.VISIBLE
             binding.fragmentContainer.updatePadding(
-                bottom = if (keyboardOpen) keyboardPadding else navReservedPadding + bars.bottom
+                bottom = if (keyboardOpen) keyboardPadding else navReservedPadding + navGrowth + bars.bottom
             )
             insets
         }
@@ -102,10 +126,15 @@ class MainActivity : AppCompatActivity() {
     private fun showProfileMenu(anchor: View) {
         val popup = PopupMenu(this, anchor)
         popup.menuInflater.inflate(R.menu.profile_menu, popup.menu)
+        popup.menu.findItem(R.id.menu_admin).isVisible = showAdminEntry
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_profile -> {
                     startActivity(Intent(this, ProfileActivity::class.java))
+                    true
+                }
+                R.id.menu_admin -> {
+                    startActivity(Intent(this, AdminDashboardActivity::class.java))
                     true
                 }
                 R.id.menu_logout -> {

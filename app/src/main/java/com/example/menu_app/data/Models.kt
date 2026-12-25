@@ -17,7 +17,9 @@ data class MenuItem(
     val imageUrl: String,
     val available: Boolean,
     val maxQuantity: Int,
-    val category: String = MenuCategories.FOOD
+    val category: String = MenuCategories.FOOD,
+    /** Taken off the menu by an administrator. Customers never see these. */
+    val archived: Boolean = false
 )
 
 
@@ -131,7 +133,33 @@ data class OrderLine(
     val unitPriceCents: Long,
     val lineTotalCents: Long,
     val note: String
-)
+) {
+    companion object {
+        /** Reads one line of the snapshot saved with an order. */
+        fun fromMap(map: Map<*, *>) = OrderLine(
+            menuItemId = map["menuItemId"] as? String ?: "",
+            name = map["name"] as? String ?: "",
+            quantity = (map["quantity"] as? Number)?.toInt() ?: 0,
+            unitPriceCents = (map["unitPriceCents"] as? Number)?.toLong() ?: 0L,
+            lineTotalCents = (map["lineTotalCents"] as? Number)?.toLong() ?: 0L,
+            note = map["note"] as? String ?: ""
+        )
+    }
+}
+
+/** Order statuses written by the server (functions/admin/orders.js). */
+object OrderStatus {
+    const val PLACED = "placed"
+    const val CANCELLED = "cancelled"
+
+    val ALL = listOf(
+        PLACED, "confirmed", "preparing", "out_for_delivery", "delivered", CANCELLED
+    )
+
+    /** "out_for_delivery" -> "Out for delivery" */
+    fun label(status: String): String =
+        status.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
 
 data class OrderSummary(
     /** Firestore document ID. Keep private to data operations; do not show it to customers. */

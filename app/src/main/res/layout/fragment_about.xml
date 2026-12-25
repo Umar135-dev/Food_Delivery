@@ -446,8 +446,11 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="30dp"
+                        android:minHeight="30dp"
+                        android:includeFontPadding="false"
                         android:background="@drawable/bg_logout_icon"
                         android:gravity="center"
                         android:text="1"
@@ -473,8 +476,11 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="30dp"
+                        android:minHeight="30dp"
+                        android:includeFontPadding="false"
                         android:background="@drawable/bg_logout_icon"
                         android:gravity="center"
                         android:text="2"
@@ -500,8 +506,11 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="30dp"
+                        android:minHeight="30dp"
+                        android:includeFontPadding="false"
                         android:background="@drawable/bg_logout_icon"
                         android:gravity="center"
                         android:text="3"

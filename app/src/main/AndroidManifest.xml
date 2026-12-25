@@ -70,6 +70,32 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Admin area. AdminActivity checks access with the server before showing anything. -->
+        <activity
+            android:name=".admin.AdminDashboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".admin.AdminMenuActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".admin.AdminItemActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".admin.AdminCategoriesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".admin.AdminOrdersActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".admin.AdminOrderDetailActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

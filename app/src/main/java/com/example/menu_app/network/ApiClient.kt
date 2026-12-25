@@ -19,7 +19,7 @@ object ApiClient {
             .build()
     }
 
-    val checkoutApi: CheckoutApi by lazy {
+    private val retrofit: Retrofit by lazy {
 
         val baseUrl = BuildConfig.API_BASE_URL
 
@@ -38,6 +38,9 @@ object ApiClient {
                 GsonConverterFactory.create()
             )
             .build()
-            .create(CheckoutApi::class.java)
     }
+
+    val checkoutApi: CheckoutApi by lazy { retrofit.create(CheckoutApi::class.java) }
+
+    val adminApi: AdminApi by lazy { retrofit.create(AdminApi::class.java) }
 }

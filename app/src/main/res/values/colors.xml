@@ -34,6 +34,8 @@
     <color name="text_primary">#252525</color>
     <color name="text_secondary">#706D66</color>
     <color name="text_accent">#7A5900</color>
+    <!-- Admin headings. Use on white only; text_accent stays readable on tinted surfaces too -->
+    <color name="text_gold">#967000</color>
     <color name="text_price">@color/text_primary</color>
 
     <!-- Surfaces: the app is always light, also when the phone is in dark mode -->
@@ -45,7 +47,7 @@
     <color name="surface_placeholder">#E9E6DD</color>
 
     <!-- Lines -->
-    <color name="outline_soft">#E8E4DA</color>
+    <color name="outline_soft">#EAE6DC</color>
     <color name="outline_gold">#F3DFA0</color>
 
     <!-- Status -->

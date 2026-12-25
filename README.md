@@ -66,6 +66,7 @@ The checkout API is an Express app (`functions/index.js`). It reads every secret
 |----------|---------|
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Full service account JSON for Firebase Admin |
 | `FIREBASE_PROJECT_ID` | Firebase project ID |
+| `FIREBASE_STORAGE_BUCKET` | Bucket for uploaded menu images (optional; default `PROJECT_ID.firebasestorage.app`) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Order confirmation email (optional) |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Order confirmation SMS (optional) |
 
@@ -94,6 +95,7 @@ Every path needs `Authorization: Bearer <Firebase ID token>` from an administrat
 | `POST /admin/menu` | Add an item: `name`, `price` (rupees) and `category` required; `subtitle`, `description`, `imageUrl` (https), `available`, `maxQuantity` optional |
 | `PATCH /admin/menu/:id` | Change any of those fields, including availability |
 | `DELETE /admin/menu/:id`, `POST /admin/menu/:id/restore` | Archive or restore an item |
+| `POST /admin/images` | Upload a JPEG, PNG or WebP file (4 MB limit); returns the `imageUrl` to save on an item |
 | `GET /admin/categories`, `POST /admin/categories` | List or create categories |
 | `PATCH /admin/categories/:name`, `DELETE /admin/categories/:name` | Rename, activate or deactivate; delete when empty |
 | `GET /admin/orders?status=&limit=&after=` | Orders of all customers, newest first |

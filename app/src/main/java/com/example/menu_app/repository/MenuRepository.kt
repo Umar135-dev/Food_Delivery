@@ -42,7 +42,10 @@ class MenuRepository {
     }
 
     /** Listens for menu updates so food and drink prices/availability stay current. */
-    fun listenMenu(onResult: (Result<List<MenuItem>>) -> Unit): ListenerRegistration {
+    fun listenMenu(
+        includeArchived: Boolean = false,
+        onResult: (Result<List<MenuItem>>) -> Unit
+    ): ListenerRegistration {
         return db.collection("menu").addSnapshotListener { snapshot, error ->
             if (error != null) {
                 onResult(Result.failure(error))
@@ -56,10 +59,10 @@ class MenuRepository {
             }
 
             val items = snapshot?.documents.orEmpty()
-                // Items an administrator archived stay in Firestore for old orders.
-                .filter { it.exists() && it.get("archived") != true }
+                .filter { it.exists() }
                 .map { it.toMenuItem() }
-                .filter { it.name.isNotBlank() }
+                // Archived items stay in Firestore for old orders; only the admin area lists them.
+                .filter { includeArchived || (it.name.isNotBlank() && !it.archived) }
 
             onResult(Result.success(items))
         }
@@ -113,7 +116,8 @@ class MenuRepository {
             imageUrl = getString("imageUrl").orEmpty(),
             available = getBoolean("available") ?: false,
             maxQuantity = (getLong("maxQuantity") ?: 10L).toInt(),
-            category = MenuCategories.resolve(id, name, getString("category").orEmpty())
+            category = MenuCategories.resolve(id, name, getString("category").orEmpty()),
+            archived = get("archived") == true
         )
     }
 }

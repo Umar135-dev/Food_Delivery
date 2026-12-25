@@ -2,10 +2,12 @@ package com.example.menu_app.utils
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Rect
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.View
+import android.widget.ScrollView
 import android.view.ViewGroup
 import android.view.LayoutInflater
 import androidx.activity.ComponentActivity
@@ -48,7 +50,17 @@ fun ComponentActivity.applySystemBarInsets(rootId: Int = R.id.main, bottomId: In
                 bottom = bottomPadding + if (keyboardOpen) 0 else bars.bottom
             )
         }
+        if (keyboard.bottom > bars.bottom) v.keepFocusedFieldVisible()
         insets
+    }
+}
+
+/** Scrolls the field being typed in above the keyboard, once the new padding has been laid out. */
+fun View.keepFocusedFieldVisible() {
+    post {
+        // A ScrollView does not count its own bottom padding as covered, so it is added here.
+        val covered = if (this is ScrollView) paddingBottom else 0
+        findFocus()?.let { it.requestRectangleOnScreen(Rect(0, 0, it.width, it.height + covered)) }
     }
 }
 
