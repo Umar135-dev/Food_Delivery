@@ -3,24 +3,13 @@
     android:id="@+id/rootSplash"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_page"
-    android:clipChildren="false"
-    android:clipToPadding="false"
+    android:background="@color/surface_page_alt"
     android:contentDescription="@string/splash_brand_name">
 
-    <com.example.menu_app.views.SplashDrumView
-        android:id="@+id/splashDrum"
+    <com.example.menu_app.views.SplashLockupView
+        android:id="@+id/splashLockup"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no" />
-
-    <View
-        android:id="@+id/flashOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:alpha="0"
-        android:background="@color/white"
-        android:importantForAccessibility="no"
-        android:visibility="invisible" />
 
 </FrameLayout>

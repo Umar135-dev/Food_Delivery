@@ -50,6 +50,12 @@
     <color name="outline_soft">#EAE6DC</color>
     <color name="outline_gold">#F3DFA0</color>
 
+    <!-- Splash: ZAYQA wordmark -->
+    <color name="zayqa_plum">#3B1F3A</color>
+    <!-- Splash drum lettering, on gold: facing the viewer, and turned to the side -->
+    <color name="zayqa_drum_front">@color/zayqa_plum</color>
+    <color name="zayqa_drum_side">#56334F</color>
+
     <!-- Status -->
     <color name="status_success">#1B6E2B</color>
     <color name="status_warning">@color/text_accent</color>

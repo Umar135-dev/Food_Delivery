@@ -7,10 +7,12 @@
 
     <!-- Identical fixed-light system splash for Night mode. -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/surface_page</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/bike</item>
+        <item name="windowSplashScreenBackground">@color/surface_page_alt</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_bike_badge</item>
+        <!-- Show the logo on every launch, not only those that start from the launcher. -->
+        <item name="android:windowSplashScreenBehavior" tools:targetApi="33">icon_preferred</item>
         <item name="postSplashScreenTheme">@style/Theme.Menu_App</item>
-        <item name="android:windowBackground">@color/surface_page</item>
+        <item name="android:windowBackground">@color/surface_page_alt</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>

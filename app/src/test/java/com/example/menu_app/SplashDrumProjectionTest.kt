@@ -3,149 +3,89 @@ package com.example.menu_app.views
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.cos
+import kotlin.math.sin
 
 class SplashDrumProjectionTest {
 
-    private data class ExpectedPanel(
-        val k: Int,
-        val minXPercent: Float,
-        val maxXPercent: Float
-    )
-
-    private data class Sample(
-        val s: Float,
-        val phi: Float,
-        val zoom: Float,
-        val panels: List<ExpectedPanel>
-    )
+    /** Left and right edge of a column on screen, in window widths. */
+    private data class Edges(val column: Int, val left: Float, val right: Float)
 
     @Test
-    fun measuredPanelRangesMatchThe20By9AcceptanceTable() {
-        val samples = listOf(
-            Sample(
-                s = 160f,
-                phi = 0f,
-                zoom = 1f,
-                panels = listOf(
-                    ExpectedPanel(-1, 8.5f, 23.0f),
-                    ExpectedPanel(0, 38.8f, 61.2f),
-                    ExpectedPanel(1, 77.0f, 91.5f)
-                )
-            ),
-            Sample(
-                s = 680f,
-                phi = 11.44f,
-                zoom = 1f,
-                panels = listOf(
-                    ExpectedPanel(-2, 8.2f, 17.7f),
-                    ExpectedPanel(-1, 11.7f, 29.9f),
-                    ExpectedPanel(0, 51.7f, 73.3f),
-                    ExpectedPanel(1, 81.7f, 92.0f)
-                )
-            ),
-            Sample(
-                s = 940f,
-                phi = 17.16f,
-                zoom = 1f,
-                panels = listOf(
-                    ExpectedPanel(-2, 7.9f, 16.7f),
-                    ExpectedPanel(-1, 14.4f, 34.2f),
-                    ExpectedPanel(0, 56.9f, 78.4f),
-                    ExpectedPanel(1, 83.1f, 91.5f)
-                )
-            ),
-            Sample(
-                s = 1_100f,
-                phi = 23.1f,
-                zoom = 1.0297819f,
-                panels = listOf(
-                    ExpectedPanel(-2, 6.9f, 15.1f),
-                    ExpectedPanel(-1, 17.1f, 38.7f),
-                    ExpectedPanel(0, 62.4f, 83.7f),
-                    ExpectedPanel(1, 85.0f, 93.2f)
-                )
-            ),
-            Sample(
-                s = 1_260f,
-                phi = 38.78f,
-                zoom = 1.2569706f,
-                panels = listOf(
-                    ExpectedPanel(-2, -2.9f, 12.5f),
-                    ExpectedPanel(-1, 27.3f, 55.0f),
-                    ExpectedPanel(0, 79.6f, 100.5f),
-                    ExpectedPanel(1, 89.2f, 101.8f)
-                )
-            )
+    fun drumReproducesTheColumnEdgesMeasuredInTheReference() {
+        // Reference frames at 4.091, 4.365 and 4.848 s, with the size of the reference word.
+        val measured = mapOf(
+            -0.9f to listOf(0.069f, 0.250f, 0.340f, 0.639f, 0.736f, 0.927f),
+            6.0f to listOf(0.083f, 0.302f, 0.424f, 0.719f, 0.774f, 0.931f),
+            13.5f to listOf(0.111f, 0.365f, 0.517f, 0.795f, 0.809f, 0.931f)
         )
+        for ((phase, expected) in measured) {
+            val actual = columns(phase, 1f, 0.284f, 0.864f).flatMap { listOf(it.left, it.right) }
+            assertEquals(expected.size, actual.size)
+            expected.zip(actual).forEach { (e, a) -> assertEquals("Phase $phase", e, a, 0.02f) }
+        }
+    }
 
-        val width = 1_000f
-        val height = width * 20f / 9f
-        val output = SplashProjectionBuffer()
-
-        for (sample in samples) {
-            SplashDrumProjection.project(
-                phiDegrees = sample.phi,
-                zoom = sample.zoom,
-                screenWidth = width,
-                screenHeight = height,
-                inkWidth = 600f,
-                inkHeight = 100f,
-                output = output
-            )
-
-            for (expected in sample.panels) {
-                val slot = expected.k - SplashDrumProjection.FIRST_PANEL_INDEX
-                assertTrue("S=${sample.s}, k=${expected.k} should be visible", output.visible[slot])
-
-                val offset = slot * 8
-                var minX = Float.POSITIVE_INFINITY
-                var maxX = Float.NEGATIVE_INFINITY
-                var corner = 0
-
-                while (corner < 4) {
-                    val x = output.corners[offset + corner * 2] / width * 100f
-                    if (x < minX) minX = x
-                    if (x > maxX) maxX = x
-                    corner++
-                }
-
-                // The requested acceptance tolerance is one percentage point.
-                assertEquals("S=${sample.s}, k=${expected.k}, minX", expected.minXPercent, minX, 1f)
-                assertEquals("S=${sample.s}, k=${expected.k}, maxX", expected.maxXPercent, maxX, 1f)
+    @Test
+    fun threeCompleteWordsFaceTheViewerNearTheFrontPose() {
+        for (phase in -10..11) {
+            for (cap in listOf(0.24f, 0.255f, 0.295f)) {
+                val visible = columns(phase.toFloat(), 1f, cap, cap * 5f)
+                assertEquals("Phase $phase", listOf(-1, 0, 1), visible.map { it.column })
+                assertTrue(visible.all { it.left > 0f && it.right < 1f })
             }
         }
     }
 
     @Test
-    fun centerPanelHasMeasuredVerticalExtentAtFaceOnPose() {
-        val width = 1_000f
-        val height = width * 20f / 9f
-        val output = SplashProjectionBuffer()
-
-        SplashDrumProjection.project(
-            phiDegrees = 0f,
-            zoom = 1f,
-            screenWidth = width,
-            screenHeight = height,
-            inkWidth = 600f,
-            inkHeight = 100f,
-            output = output
-        )
-
-        val centerSlot = -SplashDrumProjection.FIRST_PANEL_INDEX
-        val offset = centerSlot * 8
-        var minY = Float.POSITIVE_INFINITY
-        var maxY = Float.NEGATIVE_INFINITY
-        var corner = 0
-
-        while (corner < 4) {
-            val y = output.corners[offset + corner * 2 + 1] / height * 100f
-            if (y < minY) minY = y
-            if (y > maxY) maxY = y
-            corner++
+    fun neverMoreThanThreeWordsAndNeighboursAlternate() {
+        for (phase in 0..90) {
+            val visible = columns(phase.toFloat(), 1f, 0.255f, 1.275f)
+            assertTrue("${visible.size} words at $phase", visible.size in 2..3)
+            val directions = visible.map { SplashDrumProjection.readsUpward(it.column) }
+            assertTrue("Phase $phase", directions.zipWithNext().all { (a, b) -> a != b })
         }
+    }
 
-        assertEquals(22.5f, minY, 0.2f)
-        assertEquals(73.6f, maxY, 0.2f)
+    @Test
+    fun frontColumnIsTheDarkestAndSidesGetLighter() {
+        assertEquals(0f, SplashDrumProjection.sideAmount(0f), 0f)
+        assertTrue(SplashDrumProjection.sideAmount(40f) > SplashDrumProjection.sideAmount(10f))
+        assertEquals(1f, SplashDrumProjection.sideAmount(70f), 0f)
+    }
+
+    @Test
+    fun capHeightShrinksToFitButStaysWithinLimits() {
+        // A short word keeps the full size, a long one stops at the minimum.
+        assertEquals(295f, SplashDrumProjection.capHeight(1_000f, 2_000f, 3f), 0.01f)
+        assertEquals(280f, SplashDrumProjection.capHeight(1_000f, 2_000f, 4f), 0.01f)
+        assertEquals(240f, SplashDrumProjection.capHeight(1_000f, 2_000f, 6f), 0.01f)
+    }
+
+    /** The same rotate, tilt and perspective steps that the view gives to Camera. */
+    private fun columns(phase: Float, scale: Float, cap: Float, length: Float): List<Edges> {
+        val tilt = Math.toRadians(SplashDrumProjection.TILT_DEGREES.toDouble())
+        val halfWidth = cap / 2f * SplashDrumProjection.frontSizeToDrumSize
+        val halfLength = length / 2f * SplashDrumProjection.frontSizeToDrumSize
+        val last = SplashDrumProjection.LAST_COLUMN
+
+        return (-last..last).mapNotNull { column ->
+            val degrees = SplashDrumProjection.columnAngleDegrees(phase, column)
+            if (!SplashDrumProjection.isVisible(degrees)) return@mapNotNull null
+            val angle = Math.toRadians(degrees.toDouble())
+            val xs = listOf(-1, 1).flatMap { side ->
+                listOf(-1, 1).map { end ->
+                    val x = SplashDrumProjection.RADIUS_RATIO * sin(angle) +
+                            side * halfWidth * cos(angle)
+                    val z = SplashDrumProjection.RADIUS_RATIO * cos(angle) -
+                            side * halfWidth * sin(angle)
+                    val depth = end * halfLength * sin(tilt) + z * cos(tilt)
+                    val camera = SplashDrumProjection.CAMERA_DISTANCE_RATIO
+                    (0.5 + scale * x * camera / (camera - depth)).toFloat()
+                }
+            }
+            Edges(column, xs.min(), xs.max())
+                .takeIf { it.right > 0f && it.left < 1f }
+        }
     }
 }

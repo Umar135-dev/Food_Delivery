@@ -1,123 +1,81 @@
 package com.example.menu_app.views
 
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Reusable output storage. Allocate once per SplashDrumView, never per frame. */
-class SplashProjectionBuffer {
-    val corners: FloatArray = FloatArray(SplashDrumProjection.PANEL_COUNT * 8)
-    val centerDepths: FloatArray = FloatArray(SplashDrumProjection.PANEL_COUNT)
-    val visible: BooleanArray = BooleanArray(SplashDrumProjection.PANEL_COUNT)
-
-    var visibleCount: Int = 0
-        internal set
-
-    /** Uniform scale that makes the word's long side exactly 2 * HH * W. */
-    var wordScale: Float = 0f
-        internal set
-
-    /** Resulting short-side width after applying wordScale. */
-    var scaledWordShortSide: Float = 0f
-        internal set
-}
-
-/** Pure Kotlin 3D cylinder projection; this file has no Android dependencies. */
+/**
+ * Geometry of the splash drum: a cylinder seen slightly from above.
+ *
+ * Radius, camera distance and tilt were fitted to the column edges measured in the reference
+ * video, within about 0.5% of the screen width. The gaps between the columns follow from them.
+ * Pure Kotlin, so it can be unit tested. Lengths are fractions of the window size.
+ */
 object SplashDrumProjection {
 
-    // Eight physical faces: k=-4 is the rear face; the measured front set is k=-3..3.
-    const val PANEL_COUNT = 8
-    const val FIRST_PANEL_INDEX = -4
-    const val PANEL_ANGLE_STEP_DEGREES = 45f
-
-    // All geometry is expressed in units of screen width W.
-    const val R = 0.34f
-    const val D = 0.81f
-    const val TILT_DEGREES = 11f
-    const val HW = 0.057f
-    const val HH = 0.343f
-
-    const val CENTER_X_RATIO = 0.5f
-    const val CENTER_Y_RATIO = 0.466f
-    const val FRONT_FACE_COS_LIMIT = 0.02f
-
-    private const val DEGREES_TO_RADIANS = Math.PI.toFloat() / 180f
-    private val tiltRadians = TILT_DEGREES * DEGREES_TO_RADIANS
-    private val cosTilt = cos(tiltRadians)
-    private val sinTilt = sin(tiltRadians)
+    const val COLUMN_STEP_DEGREES = 40f
 
     /**
-     * Projects the eight physical panel indices k=-4..3 into TL, TR, BR, BL screen coordinates.
-     *
-     * Inputs are phi in degrees, zoom, screen W/H in pixels, and the built
-     * word's ink bounds. Output arrays are owned by [output] and reused.
-     * Returns the number of front-facing panels.
+     * Columns are numbered from the front, -4..4. Nine is odd, so two neighbours must share a
+     * reading direction. This numbering puts that pair at the back of the drum, out of sight.
      */
-    fun project(
-        phiDegrees: Float,
-        zoom: Float,
-        screenWidth: Float,
-        screenHeight: Float,
-        inkWidth: Float,
-        inkHeight: Float,
-        output: SplashProjectionBuffer
-    ): Int {
-        output.visibleCount = 0
-        output.wordScale = if (inkWidth > 0f && screenWidth > 0f) {
-            (2f * HH * screenWidth) / inkWidth
-        } else {
-            0f
-        }
-        output.scaledWordShortSide = inkHeight * output.wordScale
+    const val LAST_COLUMN = 4
 
-        if (screenWidth <= 0f || screenHeight <= 0f) return 0
+    /** Fractions of the window width. The camera distance is measured from the drum's axis. */
+    const val RADIUS_RATIO = 0.342f
+    const val CAMERA_DISTANCE_RATIO = 0.748f
+    const val TILT_DEGREES = 13f
 
-        val cx = CENTER_X_RATIO * screenWidth
-        val cy = CENTER_Y_RATIO * screenHeight
-        var slot = 0
+    /** Front-column cap height, as a fraction of the window width. */
+    const val CAP_HEIGHT_RATIO = 0.295f
+    const val MIN_CAP_HEIGHT_RATIO = 0.24f
 
-        while (slot < PANEL_COUNT) {
-            output.visible[slot] = false
-            output.centerDepths[slot] = 0f
+    /** Longest allowed column and the vertical centre of the band, as fractions of the height. */
+    const val MAX_COLUMN_LENGTH_RATIO = 0.56f
+    const val BAND_CENTER_Y_RATIO = 0.466f
 
-            val k = FIRST_PANEL_INDEX + slot
-            val angle = (phiDegrees + PANEL_ANGLE_STEP_DEGREES * k) *
-                    DEGREES_TO_RADIANS
-            val cosA = cos(angle)
+    private const val DEGREES_TO_RADIANS = (Math.PI / 180.0).toFloat()
+    private val cosTilt = cos(TILT_DEGREES * DEGREES_TO_RADIANS)
+    private val sinTilt = sin(TILT_DEGREES * DEGREES_TO_RADIANS)
 
-            if (cosA > FRONT_FACE_COS_LIMIT) {
-                val sinA = sin(angle)
-                val centerDepth = R * cosA * cosTilt
-                output.centerDepths[slot] = centerDepth
-                output.visible[slot] = true
-                output.visibleCount++
+    /**
+     * Columns are drawn up to 60 degrees from the front, just before they are edge-on to the
+     * camera at 62. That arc is three column steps wide, so a word arrives on one side at the
+     * moment another leaves on the other side, and there are never more than three.
+     */
+    private const val VISIBLE_HALF_ARC_DEGREES = 1.5f * COLUMN_STEP_DEGREES
+    private val visibleCosLimit = cos(VISIBLE_HALF_ARC_DEGREES * DEGREES_TO_RADIANS)
 
-                var corner = 0
-                while (corner < 4) {
-                    // TL(-1,+1), TR(+1,+1), BR(+1,-1), BL(-1,-1).
-                    val sx = if (corner == 0 || corner == 3) -1f else 1f
-                    val sy = if (corner < 2) 1f else -1f
+    /** Size on the drum divided by size on screen, for the column that faces the camera. */
+    val frontSizeToDrumSize = 1f - RADIUS_RATIO * cosTilt / CAMERA_DISTANCE_RATIO
 
-                    val px = R * sinA + sx * HW * cosA
-                    val py = sy * HH
-                    val pz = R * cosA - sx * HW * sinA
+    /** How far below the drum's axis point the front column is centred, in window widths. */
+    val frontCenterOffset = RADIUS_RATIO * sinTilt / frontSizeToDrumSize
 
-                    val y2 = py * cosTilt - pz * sinTilt
-                    val z2 = py * sinTilt + pz * cosTilt
-                    val perspective = D / (D - z2)
+    fun columnAngleDegrees(phaseDegrees: Float, column: Int): Float =
+        phaseDegrees + column * COLUMN_STEP_DEGREES
 
-                    val destination = slot * 8 + corner * 2
-                    output.corners[destination] =
-                        cx + zoom * perspective * px * screenWidth
-                    output.corners[destination + 1] =
-                        cy - zoom * perspective * y2 * screenWidth
+    fun isVisible(angleDegrees: Float): Boolean =
+        cos(angleDegrees * DEGREES_TO_RADIANS) > visibleCosLimit
 
-                    corner++
-                }
-            }
+    /** 0 for the column facing the camera, 1 for one that is about to turn out of sight. */
+    fun sideAmount(angleDegrees: Float): Float {
+        val facing = cos(angleDegrees * DEGREES_TO_RADIANS)
+        return ((1f - facing) / (1f - visibleCosLimit)).coerceIn(0f, 1f)
+    }
 
-            slot++
-        }
+    /** Neighbouring columns read in opposite directions. The front one reads bottom to top. */
+    fun readsUpward(column: Int): Boolean = abs(column) % 2 == 0
 
-        return output.visibleCount
+    /**
+     * Cap height of the front column in pixels. It starts at [CAP_HEIGHT_RATIO] of the width and
+     * shrinks until the word fits [MAX_COLUMN_LENGTH_RATIO] of the height, but never below
+     * [MIN_CAP_HEIGHT_RATIO].
+     *
+     * @param lengthPerCapHeight word length divided by cap height, for the font in use
+     */
+    fun capHeight(width: Float, height: Float, lengthPerCapHeight: Float): Float {
+        val fitted = MAX_COLUMN_LENGTH_RATIO * height / lengthPerCapHeight
+        return fitted.coerceIn(MIN_CAP_HEIGHT_RATIO * width, CAP_HEIGHT_RATIO * width)
     }
 }
